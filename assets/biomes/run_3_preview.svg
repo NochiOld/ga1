@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="512"
+   height="384"
+   version="1.1"
+   id="svg3"
+   sodipodi:docname="run_3_preview.svg"
+   inkscape:version="1.3.2 (091e20e, 2023-11-25, custom)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs3" />
+  <sodipodi:namedview
+     id="namedview3"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     showgrid="false"
+     inkscape:zoom="2.1380208"
+     inkscape:cx="256.07795"
+     inkscape:cy="192"
+     inkscape:window-width="1920"
+     inkscape:window-height="1017"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg3" />
+  <rect
+     width="512"
+     height="384"
+     fill="#1a1a2a"
+     id="rect1" />
+  <rect
+     x="80"
+     y="80"
+     width="40"
+     height="40"
+     fill="#2a2a4a"
+     id="rect2" />
+  <rect
+     x="360"
+     y="240"
+     width="48"
+     height="48"
+     fill="#2a2a4a"
+     id="rect3" />
+</svg>

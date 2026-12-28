@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="128" viewBox="0 0 512 128">
+  <defs>
+    <radialGradient id="ice" cx="100%" cy="50%" r="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="40%" stop-color="#a0e8ff" stop-opacity="0.9"/>
+      <stop offset="70%" stop-color="#4a8aaa" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#1a3a5a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g transform="translate(0,0)">
+    <polygon points="512,64 384,20 384,108" fill="url(#ice)"/>
+  </g>
+  <g transform="translate(128,0)">
+    <polygon points="512,64 384,15 384,113" fill="url(#ice)"/>
+  </g>
+  <g transform="translate(256,0)">
+    <polygon points="512,64 384,18 384,110" fill="url(#ice)"/>
+  </g>
+  <g transform="translate(384,0)">
+    <polygon points="512,64 384,20 384,108" fill="url(#ice)"/>
+  </g>
+</svg>

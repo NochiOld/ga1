@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="900px"
+   height="900px"
+   viewBox="0 0 900 900"
+   version="1.1"
+   xml:space="preserve"
+   id="SVGRoot"
+   sodipodi:docname="lang_ru.svg"
+   inkscape:version="1.3.2 (091e20e, 2023-11-25, custom)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"><defs
+   id="defs2" />
+<sodipodi:namedview
+   pagecolor="#a9a9a9"
+   bordercolor="#292929"
+   borderopacity="1"
+   inkscape:showpageshadow="2"
+   inkscape:pageopacity="0.0"
+   inkscape:pagecheckerboard="0"
+   inkscape:deskcolor="#232323"
+   id="namedview1"
+   showguides="true"
+   inkscape:zoom="0.91222222"
+   inkscape:cx="397.92935"
+   inkscape:cy="493.84896"
+   inkscape:window-width="1359"
+   inkscape:window-height="1003"
+   inkscape:window-x="22"
+   inkscape:window-y="37"
+   inkscape:window-maximized="0"
+   inkscape:current-layer="SVGRoot"><sodipodi:guide
+     position="442.87454,528.38002"
+     orientation="1,0"
+     id="guide2"
+     inkscape:locked="false" /><sodipodi:guide
+     position="509.74421,470.28015"
+     orientation="0,-1"
+     id="guide3"
+     inkscape:locked="false" /></sodipodi:namedview>
+<style
+   type="text/css"
+   id="style1">
+g.prefab path {
+  vector-effect:non-scaling-stroke;
+  -inkscape-stroke:hairline;
+  fill: none;
+  fill-opacity: 1;
+  stroke-opacity: 1;
+  stroke: #00349c;
+}
+</style>
+
+<circle
+   style="fill:#2a51ff;fill-opacity:1"
+   id="path2"
+   cx="443.97076"
+   cy="430.81607"
+   r="362.85019" /><ellipse
+   style="fill:#41e660;fill-opacity:1"
+   id="path3"
+   cx="443.97076"
+   cy="428.0755"
+   rx="310.23141"
+   ry="312.97198" /><rect
+   style="fill:#2a51ff;fill-opacity:1;stroke-width:0.998769"
+   id="rect5"
+   width="49.330086"
+   height="627.68237"
+   x="417.66138"
+   y="114.26189" /><path
+   id="rect5-0"
+   style="fill:#2a51ff;stroke-width:0.998769"
+   d="m 278.16443,117.73203 h 49.33008 c 0,0 -64.51228,112.48942 -67.9659,174.95981 -4.86324,87.96842 -12.05139,166.21692 1.09623,247.74665 11.44193,70.95258 66.86967,204.97592 66.86967,204.97592 h -49.33008 c 0,0 -52.55768,-132.80724 -63.581,-202.78347 -13.13546,-83.38415 -7.39133,-164.40011 -2.19245,-253.22777 3.58045,-61.1753 65.77345,-171.67114 65.77345,-171.67114 z"
+   sodipodi:nodetypes="ccsaccasc" /><rect
+   style="fill:#2a51ff;fill-opacity:1;stroke-width:0.998769"
+   id="rect5-1"
+   width="49.330086"
+   height="627.68237"
+   x="402.94769"
+   y="-758.67157"
+   transform="rotate(90.065857)" /><path
+   id="rect5-0-5"
+   style="fill:#2a51ff;stroke-width:0.998769"
+   d="m 601.5749,120.55664 h -49.33008 c 0,0 64.51228,112.48942 67.9659,174.95981 4.86324,87.96842 12.05139,166.21692 -1.09623,247.74665 -11.44193,70.95258 -66.86967,204.97592 -66.86967,204.97592 h 49.33008 c 0,0 52.55768,-132.80724 63.581,-202.78347 13.13546,-83.38415 7.39133,-164.40011 2.19245,-253.22777 C 663.7679,231.05248 601.5749,120.55664 601.5749,120.55664 Z"
+   sodipodi:nodetypes="ccsaccasc" /><text
+   xml:space="preserve"
+   style="font-size:628.191px;fill:#e27f09;fill-opacity:1;stroke-width:5.16164;stroke-dasharray:none"
+   x="77.927765"
+   y="610.53931"
+   id="text45"
+   transform="scale(0.88544908,1.1293704)"><tspan
+     sodipodi:role="line"
+     id="tspan45"
+     x="77.927765"
+     y="610.53931"
+     style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-family:sans-serif;-inkscape-font-specification:sans-serif;fill:#e27f09;fill-opacity:1;stroke-width:5.16164">RU</tspan></text></svg>

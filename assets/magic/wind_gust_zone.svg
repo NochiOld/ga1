@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="wind" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e0c0ff" stop-opacity="0.6"/>
+      <stop offset="60%" stop-color="#c080ff" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#6a2a9a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="128" cy="128" r="120" fill="url(#wind)"/>
+  <!-- спираль -->
+  <path d="M128,128 Q148,108 128,88 Q108,68 128,48 Q148,28 128,8"
+        stroke="#ffffff" stroke-width="2" fill="none" opacity="0.7"/>
+  <path d="M128,128 Q108,148 128,168 Q148,188 128,208 Q108,228 128,248"
+        stroke="#ffffff" stroke-width="2" fill="none" opacity="0.7"/>
+  <path d="M128,128 Q148,148 168,128 Q188,108 208,128 Q228,148 248,128"
+        stroke="#ffffff" stroke-width="2" fill="none" opacity="0.7"/>
+  <path d="M128,128 Q108,108 88,128 Q68,148 48,128 Q28,108 8,128"
+        stroke="#ffffff" stroke-width="2" fill="none" opacity="0.7"/>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<defs>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#1E0A3A"/>
+<stop offset="1" stop-color="#08020F"/>
+</linearGradient>
+<linearGradient id="arr" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFF6B0"/>
+<stop offset=".5" stop-color="#FFD700"/>
+<stop offset="1" stop-color="#C68A00"/>
+</linearGradient>
+<linearGradient id="txt" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFE88A"/>
+<stop offset="1" stop-color="#D98A00"/>
+</linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5">
+<stop offset="0" stop-color="#FFD700" stop-opacity=".55"/>
+<stop offset="1" stop-color="#D98A00" stop-opacity="0"/>
+</radialGradient>
+</defs>
+
+<!-- pedestal -->
+<ellipse cx="100" cy="182" rx="86" ry="16" fill="url(#b)"/>
+<ellipse cx="100" cy="177" rx="82" ry="12" fill="#2E1450"/>
+<ellipse cx="100" cy="174" rx="75" ry="9" fill="#43206E" opacity=".55"/>
+
+<!-- glow -->
+<circle cx="100" cy="116" r="64" fill="url(#glow)"/>
+
+<!-- epic text LVL UP -->
+<text x="100" y="52" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="26" fill="url(#txt)" stroke="#7A4A00" stroke-width="1" letter-spacing="2">LVL UP</text>
+<text x="100" y="52" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="26" fill="none" stroke="#FFF6B0" stroke-width=".6" opacity=".7" letter-spacing="2">LVL UP</text>
+
+<!-- rays behind arrow -->
+<g stroke="#FFE88A" stroke-width="2" opacity=".45" stroke-linecap="round">
+<line x1="100" y1="66" x2="100" y2="76"/>
+<line x1="72" y1="78" x2="80" y2="86"/>
+<line x1="128" y1="78" x2="120" y2="86"/>
+<line x1="58" y1="102" x2="70" y2="106"/>
+<line x1="142" y1="102" x2="130" y2="106"/>
+</g>
+
+<!-- big upward arrow -->
+<path d="M100 74 L138 122 L114 122 L114 162 L86 162 L86 122 L62 122 Z" fill="url(#arr)" stroke="#8A5A00" stroke-width="2" stroke-linejoin="round"/>
+<!-- arrow shine -->
+<path d="M100 82 L124 118 L108 118 L108 156 L100 156 Z" fill="#FFFBE0" opacity=".35"/>
+<!-- arrow base plate -->
+<rect x="80" y="160" width="40" height="8" rx="3" fill="#8A5A00"/>
+
+<!-- sparkles -->
+<g fill="#FFE88A">
+<path d="M100 22 L102 29 L109 31 L102 33 L100 40 L98 33 L91 31 L98 29 Z"/>
+<path d="M52 108 L54 114 L60 116 L54 118 L52 124 L50 118 L44 116 L50 114 Z"/>
+<path d="M148 108 L150 114 L156 116 L150 118 L148 124 L146 118 L140 116 L146 114 Z"/>
+</g>
+</svg>

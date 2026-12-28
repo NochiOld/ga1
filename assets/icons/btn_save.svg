@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<defs>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#1E0A3A"/>
+<stop offset="1" stop-color="#08020F"/>
+</linearGradient>
+<linearGradient id="cr" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#FFF6B0"/>
+<stop offset=".45" stop-color="#FFD700"/>
+<stop offset="1" stop-color="#B87A00"/>
+</linearGradient>
+<linearGradient id="em" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#7BFFC4"/>
+<stop offset=".55" stop-color="#0F8A5F"/>
+<stop offset="1" stop-color="#03301F"/>
+</linearGradient>
+<linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#C77DFF"/>
+<stop offset="1" stop-color="#5A1A8F"/>
+</linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5">
+<stop offset="0" stop-color="#7BFFC4" stop-opacity=".55"/>
+<stop offset="1" stop-color="#0F8A5F" stop-opacity="0"/>
+</radialGradient>
+</defs>
+
+<!-- pedestal -->
+<ellipse cx="100" cy="180" rx="86" ry="16" fill="url(#b)"/>
+<ellipse cx="100" cy="175" rx="82" ry="12" fill="#2E1450"/>
+<ellipse cx="100" cy="172" rx="75" ry="9" fill="#43206E" opacity=".55"/>
+
+<!-- glow -->
+<circle cx="100" cy="104" r="68" fill="url(#glow)"/>
+
+<!-- outer rune ring -->
+<circle cx="100" cy="104" r="62" fill="none" stroke="url(#ring)" stroke-width="3" opacity=".7"/>
+<circle cx="100" cy="104" r="62" fill="none" stroke="#FFE88A" stroke-width="2.4" opacity=".75" stroke-dasharray="2 14" stroke-linecap="round"/>
+
+<!-- pendant chain -->
+<path d="M78 34 Q100 52 122 34" fill="none" stroke="url(#cr)" stroke-width="4" stroke-linecap="round"/>
+<!-- bail -->
+<circle cx="100" cy="48" r="7" fill="none" stroke="url(#cr)" stroke-width="4"/>
+
+<!-- crystal amulet (big, faceted) -->
+<g transform="translate(100 110)">
+<polygon points="0,-48 30,-16 20,34 0,48 -20,34 -30,-16" fill="url(#em)" stroke="#03301F" stroke-width="2"/>
+<polygon points="0,-48 30,-16 0,-8" fill="#B9FFE0" opacity=".5"/>
+<polygon points="0,-8 0,48 -20,34 -30,-16" fill="#03301F" opacity=".35"/>
+<polygon points="-14,-30 4,-18 -6,-10 -20,-22" fill="#FFFBE0" opacity=".75"/>
+</g>
+
+<!-- save seal: concentric rune + check/disk motif -->
+<circle cx="100" cy="106" r="20" fill="url(#cr)" stroke="#8A5A00" stroke-width="1.6"/>
+<circle cx="100" cy="106" r="14" fill="#8A5A00" opacity=".25"/>
+<!-- checkmark (save confirmation) -->
+<path d="M91 106 L97 114 L110 96" fill="none" stroke="#5A3400" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- small runes around seal -->
+<g fill="#FFE88A">
+<circle cx="100" cy="82" r="2"/>
+<circle cx="124" cy="106" r="2"/>
+<circle cx="100" cy="130" r="2"/>
+<circle cx="76" cy="106" r="2"/>
+</g>
+
+<!-- small flanking crystals -->
+<g stroke="#03301F" stroke-width="1.2">
+<polygon points="42 156 50 138 58 156" fill="url(#em)"/>
+<polygon points="142 156 150 138 158 156" fill="url(#em)"/>
+</g>
+
+<!-- base rune plate -->
+<ellipse cx="100" cy="158" rx="32" ry="8" fill="#3A0A6B" opacity=".6"/>
+<path d="M100 150 L100 166 M93 154 L107 162 M107 154 L93 162" stroke="#FFE88A" stroke-width="1.8" opacity=".8" stroke-linecap="round"/>
+
+<!-- sparkles -->
+<g fill="#FFE88A">
+<path d="M100 18 L102 24 L108 26 L102 28 L100 34 L98 28 L92 26 L98 24 Z"/>
+<path d="M30 70 L32 76 L38 78 L32 80 L30 86 L28 80 L22 78 L28 76 Z"/>
+<path d="M170 70 L172 76 L178 78 L172 80 L170 86 L168 80 L162 78 L168 76 Z"/>
+</g>
+</svg>

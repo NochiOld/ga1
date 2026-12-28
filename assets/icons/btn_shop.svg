@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<defs>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#1E0A3A"/>
+<stop offset="1" stop-color="#08020F"/>
+</linearGradient>
+<linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#8B5A2B"/>
+<stop offset="1" stop-color="#4A2A10"/>
+</linearGradient>
+<linearGradient id="bag" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#3DDC97"/>
+<stop offset=".5" stop-color="#0F8A5F"/>
+<stop offset="1" stop-color="#03301F"/>
+</linearGradient>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#FFF6B0"/>
+<stop offset=".5" stop-color="#FFD700"/>
+<stop offset="1" stop-color="#B87A00"/>
+</linearGradient>
+<linearGradient id="pot1" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FF7A4D"/>
+<stop offset="1" stop-color="#8B1A00"/>
+</linearGradient>
+<linearGradient id="pot2" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#C77DFF"/>
+<stop offset="1" stop-color="#4A0E7A"/>
+</linearGradient>
+<linearGradient id="cr" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#E0AAFF"/>
+<stop offset=".55" stop-color="#9B4DCA"/>
+<stop offset="1" stop-color="#4A0E7A"/>
+</linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5">
+<stop offset="0" stop-color="#FFD700" stop-opacity=".45"/>
+<stop offset="1" stop-color="#D98A00" stop-opacity="0"/>
+</radialGradient>
+</defs>
+
+<!-- pedestal -->
+<ellipse cx="100" cy="184" rx="90" ry="14" fill="url(#b)"/>
+<ellipse cx="100" cy="180" rx="86" ry="10" fill="#2E1450"/>
+<ellipse cx="100" cy="177" rx="78" ry="7" fill="#43206E" opacity=".55"/>
+
+<!-- glow -->
+<circle cx="100" cy="108" r="72" fill="url(#glow)"/>
+
+<!-- back shelf -->
+<rect x="30" y="52" width="140" height="9" rx="2" fill="url(#wood)" stroke="#2A1608" stroke-width="1.2"/>
+<rect x="30" y="52" width="140" height="3" fill="#A8713A" opacity=".6"/>
+<!-- shelf brackets -->
+<path d="M42 61 L38 74 L46 74 Z" fill="#4A2A10"/>
+<path d="M158 61 L162 74 L154 74 Z" fill="#4A2A10"/>
+
+<!-- items on upper shelf -->
+<!-- potion red -->
+<g transform="translate(64 44)">
+<path d="M-6 -14 L6 -14 L6 -8 Q12 -2 10 8 Q8 14 0 14 Q-8 14 -10 8 Q-12 -2 -6 -8 Z" fill="url(#pot1)" stroke="#4A0A00" stroke-width="1.2"/>
+<rect x="-6" y="-18" width="12" height="5" rx="2" fill="#8B5A2B"/>
+<ellipse cx="-2" cy="0" rx="2" ry="3.5" fill="#FFC0A8" opacity=".55"/>
+</g>
+<!-- potion purple -->
+<g transform="translate(92 46)">
+<path d="M-5 -10 L5 -10 L5 -5 Q10 0 8 8 Q7 12 0 12 Q-7 12 -8 8 Q-10 0 -5 -5 Z" fill="url(#pot2)" stroke="#2A0845" stroke-width="1.2"/>
+<rect x="-5" y="-14" width="10" height="4" rx="2" fill="#8B5A2B"/>
+<ellipse cx="-1.5" cy="1" rx="1.8" ry="3" fill="#E0AAFF" opacity=".6"/>
+</g>
+<!-- scroll -->
+<g transform="translate(122 42) rotate(12)">
+<rect x="-14" y="-8" width="28" height="16" rx="2" fill="#F7E7C6" stroke="#A88950" stroke-width="1.2"/>
+<ellipse cx="-14" cy="0" rx="3" ry="8" fill="#D4B87A"/>
+<line x1="-8" y1="-2" x2="8" y2="-2" stroke="#8B6F3E" stroke-width="1.4" opacity=".7"/>
+<line x1="-8" y1="3" x2="5" y2="3" stroke="#8B6F3E" stroke-width="1.4" opacity=".7"/>
+</g>
+<!-- tiny gem -->
+<g transform="translate(150 44)">
+<polygon points="0,-9 7,-2 4,9 0,12 -4,9 -7,-2" fill="url(#cr)" stroke="#2A0845" stroke-width="1"/>
+<polygon points="0,-9 7,-2 0,0" fill="#E0AAFF" opacity=".6"/>
+</g>
+
+<!-- price tag hanging -->
+<g transform="translate(160 62) rotate(8)">
+<path d="M0 0 L-10 8 L-10 22 L10 22 L10 8 Z" fill="#F7E7C6" stroke="#8A5A00" stroke-width="1.2"/>
+<circle cx="0" cy="6" r="2" fill="#8A5A00"/>
+<text x="0" y="18" text-anchor="middle" font-family="serif" font-weight="bold" font-size="9" fill="#8A5A00">5G</text>
+</g>
+
+<!-- counter / lower shelf -->
+<rect x="24" y="140" width="152" height="12" rx="3" fill="url(#wood)" stroke="#2A1608" stroke-width="1.5"/>
+<rect x="24" y="140" width="152" height="4" fill="#A8713A" opacity=".55"/>
+<!-- counter front panel -->
+<rect x="34" y="152" width="132" height="24" rx="2" fill="#3A2010" stroke="#2A1608" stroke-width="1.2"/>
+<path d="M48 152 L48 176 M100 152 L100 176 M152 152 L152 176" stroke="#5C3A1E" stroke-width="2" opacity=".6"/>
+
+<!-- bag of coins on counter -->
+<g transform="translate(100 118)">
+<path d="M-26 -8 Q-30 30 0 44 Q30 30 26 -8 Q20 -20 0 -20 Q-20 -20 -26 -8 Z" fill="url(#bag)" stroke="#03301F" stroke-width="1.8"/>
+<path d="M-14 -4 Q-18 26 -2 36" fill="none" stroke="#7BFFC4" stroke-width="3" opacity=".4" stroke-linecap="round"/>
+<!-- tie -->
+<path d="M-14 -14 Q0 -26 14 -14" fill="none" stroke="url(#g)" stroke-width="4" stroke-linecap="round"/>
+<!-- coins -->
+<ellipse cx="-12" cy="-18" rx="10" ry="4" fill="url(#g)" stroke="#8A5A00" stroke-width="1.2" transform="rotate(-18 -12 -18)"/>
+<ellipse cx="12" cy="-20" rx="10" ry="4" fill="url(#g)" stroke="#8A5A00" stroke-width="1.2" transform="rotate(15 12 -20)"/>
+<ellipse cx="0" cy="-24" rx="11" ry="4.5" fill="url(#g)" stroke="#8A5A00" stroke-width="1.2"/>
+<!-- bag rune -->
+<circle cx="0" cy="12" r="11" fill="none" stroke="#FFE88A" stroke-width="1.6" opacity=".85"/>
+<path d="M0 3 L0 21 M-7 7 L7 17 M7 7 L-7 17" stroke="#FFE88A" stroke-width="1.6" opacity=".85" stroke-linecap="round"/>
+</g>
+
+<!-- sparkles -->
+<g fill="#FFE88A">
+<path d="M100 14 L102 20 L108 22 L102 24 L100 30 L98 24 L92 22 L98 20 Z"/>
+<path d="M26 108 L28 114 L34 116 L28 118 L26 124 L24 118 L18 116 L24 114 Z"/>
+<path d="M174 100 L176 106 L182 108 L176 110 L174 116 L172 110 L166 108 L172 106 Z"/>
+</g>
+</svg>

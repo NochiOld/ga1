@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="128" viewBox="0 0 512 128">
+  <defs>
+    <linearGradient id="beamGlow" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#fffab0" stop-opacity="1"/>
+      <stop offset="50%" stop-color="#ffdd44" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#ffaa00" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="beamCore" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#fffab0" stop-opacity="0.3"/>
+    </linearGradient>
+  </defs>
+  <g>
+    <rect x="0" y="48" width="512" height="32" fill="url(#beamGlow)"/>
+    <rect x="0" y="58" width="512" height="12" fill="url(#beamCore)"/>
+  </g>
+</svg>

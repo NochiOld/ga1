@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="128" viewBox="0 0 512 128">
+  <defs>
+    <radialGradient id="flame" cx="100%" cy="50%" r="100%">
+      <stop offset="0%" stop-color="#ffdd44" stop-opacity="1"/>
+      <stop offset="40%" stop-color="#ff8800" stop-opacity="0.9"/>
+      <stop offset="70%" stop-color="#ff4400" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#aa0000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="core" x1="100%" y1="0%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#fff8c0" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#ffdd44" stop-opacity="0.5"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(0,0)">
+    <polygon points="512,64 384,20 384,108" fill="url(#flame)"/>
+    <polygon points="512,64 412,45 412,83" fill="url(#core)"/>
+  </g>
+  <g transform="translate(128,0)">
+    <polygon points="512,64 384,15 384,113" fill="url(#flame)"/>
+    <polygon points="512,64 412,42 412,86" fill="url(#core)"/>
+  </g>
+  <g transform="translate(256,0)">
+    <polygon points="512,64 384,18 384,110" fill="url(#flame)"/>
+    <polygon points="512,64 412,44 412,84" fill="url(#core)"/>
+  </g>
+  <g transform="translate(384,0)">
+    <polygon points="512,64 384,20 384,108" fill="url(#flame)"/>
+    <polygon points="512,64 412,46 412,82" fill="url(#core)"/>
+  </g>
+</svg>

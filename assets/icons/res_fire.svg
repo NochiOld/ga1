@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="900px"
+   height="900px"
+   viewBox="0 0 900 900"
+   version="1.1"
+   xml:space="preserve"
+   id="SVGRoot"
+   inkscape:version="1.3.2 (091e20e, 2023-11-25, custom)"
+   sodipodi:docname="res_fire.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"><defs
+   id="defs10" />
+  <sodipodi:namedview
+   pagecolor="#a9a9a9"
+   bordercolor="#292929"
+   borderopacity="1"
+   inkscape:showpageshadow="2"
+   inkscape:pageopacity="0.0"
+   inkscape:pagecheckerboard="0"
+   inkscape:deskcolor="#232323"
+   id="namedview1"
+   inkscape:zoom="0.91222222"
+   inkscape:cx="450"
+   inkscape:cy="449.45189"
+   inkscape:window-width="1487"
+   inkscape:window-height="1040"
+   inkscape:window-x="130"
+   inkscape:window-y="0"
+   inkscape:window-maximized="0"
+   inkscape:current-layer="SVGRoot"
+   showguides="true" />
+ <style
+   type="text/css"
+   id="style1">
+g.prefab path {
+  vector-effect:non-scaling-stroke;
+  -inkscape-stroke:hairline;
+  fill: none;
+  fill-opacity: 1;
+  stroke-opacity: 1;
+  stroke: #00349c;
+}
+ </style>
+ 
+<path
+   id="path12"
+   style="fill:#d9660c;stroke-width:0.986;fill-opacity:1"
+   inkscape:transform-center-y="-71.930752"
+   transform="translate(4.3848965,23.020706)"
+   d="m 564.55544,140.02846 27.16525,341.54472 103.43144,-149.30523 c 0,0 -13.60176,309.28724 -68.46164,348.51932 -65.82212,8.5378 -225.68353,9.45853 -267.8755,5.48111 -20.26748,-42.34526 -89.36205,-231.61147 -81.6163,-303.57414 7.74575,-71.96268 59.44945,-155.85577 59.44945,-155.85577 l 64.11194,202.97003 c 0,0 29.76171,-56.72508 37.67605,-123.32258 19.39857,47.03191 41.17283,56.91949 45.04617,21.29478 11.657,-107.21422 81.07314,-187.75224 81.07314,-187.75224 z"
+   sodipodi:nodetypes="ccccczcccsc" /></svg>

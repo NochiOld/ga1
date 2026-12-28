@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="128" viewBox="0 0 256 128">
+  <defs>
+    <radialGradient id="ball" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffdd44" stop-opacity="1"/>
+      <stop offset="60%" stop-color="#ff8800" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#aa0000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- веер из 5 шаров -->
+  <circle cx="128" cy="20" r="14" fill="url(#ball)"/>
+  <circle cx="100" cy="40" r="12" fill="url(#ball)"/>
+  <circle cx="156" cy="40" r="12" fill="url(#ball)"/>
+  <circle cx="80" cy="60" r="10" fill="url(#ball)"/>
+  <circle cx="176" cy="60" r="10" fill="url(#ball)"/>
+</svg>

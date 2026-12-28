@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<defs>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#1E0A3A"/>
+<stop offset="1" stop-color="#08020F"/>
+</linearGradient>
+<linearGradient id="cov" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#9B4DCA"/>
+<stop offset="1" stop-color="#4A0E7A"/>
+</linearGradient>
+<linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#F7E7C6"/>
+<stop offset="1" stop-color="#D4B87A"/>
+</linearGradient>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#FFE88A"/>
+<stop offset="1" stop-color="#C68A00"/>
+</linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5">
+<stop offset="0" stop-color="#C77DFF" stop-opacity=".55"/>
+<stop offset="1" stop-color="#7B2FBE" stop-opacity="0"/>
+</radialGradient>
+</defs>
+
+<!-- pedestal -->
+<ellipse cx="100" cy="180" rx="86" ry="16" fill="url(#b)"/>
+<ellipse cx="100" cy="175" rx="82" ry="12" fill="#2E1450"/>
+<ellipse cx="100" cy="172" rx="75" ry="9" fill="#43206E" opacity=".55"/>
+
+<!-- glow -->
+<circle cx="100" cy="106" r="66" fill="url(#glow)"/>
+
+<!-- open book: left cover -->
+<path d="M36 150 L36 88 L100 80 L100 150 Z" fill="url(#cov)" stroke="#2A0845" stroke-width="2"/>
+<!-- left pages -->
+<path d="M42 146 L42 90 L100 83 L100 146 Z" fill="url(#pg)" stroke="#A88950" stroke-width="1.2"/>
+
+<!-- right cover -->
+<path d="M164 150 L164 88 L100 80 L100 150 Z" fill="url(#cov)" stroke="#2A0845" stroke-width="2"/>
+<!-- right pages -->
+<path d="M158 146 L158 90 L100 83 L100 146 Z" fill="url(#pg)" stroke="#A88950" stroke-width="1.2"/>
+
+<!-- spine shadow -->
+<path d="M100 80 L100 150" stroke="#2A0845" stroke-width="3" opacity=".5"/>
+
+<!-- pentagram on left page -->
+<g transform="translate(68 116)" stroke="#7B2FBE" stroke-width="1.8" fill="none" opacity=".85">
+<circle cx="0" cy="0" r="16"/>
+<polygon points="0,-16 9.5,13 -15.2,-5 15.2,-5 -9.5,13" stroke-linejoin="round"/>
+</g>
+
+<!-- text lines on right page -->
+<g stroke="#8B6F3E" stroke-width="2" opacity=".55" stroke-linecap="round">
+<line x1="110" y1="104" x2="148" y2="104"/>
+<line x1="110" y1="114" x2="144" y2="114"/>
+<line x1="110" y1="124" x2="148" y2="124"/>
+<line x1="110" y1="134" x2="140" y2="134"/>
+</g>
+
+<!-- rising golden feather/quill -->
+<g transform="translate(100 46)">
+<path d="M0 36 Q-10 10 0 -18 Q10 10 0 36 Z" fill="url(#g)" stroke="#8A5A00" stroke-width="1.5"/>
+<path d="M0 36 L0 -10" stroke="#8A5A00" stroke-width="1.2" opacity=".7"/>
+<path d="M0 36 L0 44" stroke="#C68A00" stroke-width="2" stroke-linecap="round"/>
+</g>
+
+<!-- sparkles -->
+<g fill="#FFE88A">
+<path d="M100 18 L102 24 L108 26 L102 28 L100 34 L98 28 L92 26 L98 24 Z"/>
+<path d="M56 62 L58 68 L64 70 L58 72 L56 78 L54 72 L48 70 L54 68 Z"/>
+<path d="M146 62 L148 68 L154 70 L148 72 L146 78 L144 72 L138 70 L144 68 Z"/>
+</g>
+
+<!-- book base gold clasp -->
+<rect x="94" y="146" width="12" height="6" rx="2" fill="url(#g)" stroke="#8A5A00" stroke-width="1"/>
+</svg>

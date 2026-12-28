@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<defs>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#1E0A3A"/>
+<stop offset="1" stop-color="#08020F"/>
+</linearGradient>
+<linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#C77DFF"/>
+<stop offset=".5" stop-color="#7B2FBE"/>
+<stop offset="1" stop-color="#3A0A6B"/>
+</linearGradient>
+<linearGradient id="ar" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#FFF6B0"/>
+<stop offset=".5" stop-color="#FFD700"/>
+<stop offset="1" stop-color="#C68A00"/>
+</linearGradient>
+<linearGradient id="gr" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#7BFFC4"/>
+<stop offset="1" stop-color="#0F8A5F"/>
+</linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5">
+<stop offset="0" stop-color="#C77DFF" stop-opacity=".5"/>
+<stop offset="1" stop-color="#7B2FBE" stop-opacity="0"/>
+</radialGradient>
+<marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+<path d="M0 0 L10 5 L0 10 Z" fill="#FFD700"/>
+</marker>
+</defs>
+
+<!-- pedestal -->
+<ellipse cx="100" cy="180" rx="86" ry="16" fill="url(#b)"/>
+<ellipse cx="100" cy="175" rx="82" ry="12" fill="#2E1450"/>
+<ellipse cx="100" cy="172" rx="75" ry="9" fill="#43206E" opacity=".55"/>
+
+<!-- glow -->
+<circle cx="100" cy="108" r="68" fill="url(#glow)"/>
+
+<!-- outer magic ring -->
+<circle cx="100" cy="108" r="62" fill="none" stroke="url(#ring)" stroke-width="9"/>
+<circle cx="100" cy="108" r="62" fill="none" stroke="#E0AAFF" stroke-width="2" opacity=".5"/>
+<!-- runes on ring -->
+<circle cx="100" cy="108" r="62" fill="none" stroke="#FFE88A" stroke-width="2.4" opacity=".7" stroke-dasharray="2 14" stroke-linecap="round"/>
+<!-- inner ring -->
+<circle cx="100" cy="108" r="44" fill="none" stroke="url(#gr)" stroke-width="2" opacity=".7" stroke-dasharray="6 5"/>
+
+<!-- circular reset arrow -->
+<path d="M100 72 A36 36 0 1 1 64 108" fill="none" stroke="url(#ar)" stroke-width="9" stroke-linecap="round"/>
+<!-- arrow head -->
+<polygon points="64,96 78,104 64,116" fill="url(#ar)" stroke="#8A5A00" stroke-width="1.2" stroke-linejoin="round"/>
+
+<!-- center rune / spark -->
+<g fill="#FFE88A">
+<path d="M100 92 L103 102 L113 105 L103 108 L100 118 L97 108 L87 105 L97 102 Z"/>
+</g>
+<circle cx="100" cy="105" r="4" fill="#FFFBE0" opacity=".9"/>
+
+<!-- motion arcs -->
+<path d="M70 62 Q100 48 130 62" fill="none" stroke="#C77DFF" stroke-width="2" opacity=".45" stroke-linecap="round"/>
+<path d="M130 154 Q100 168 70 154" fill="none" stroke="#7BFFC4" stroke-width="2" opacity=".45" stroke-linecap="round"/>
+
+<!-- sparkles -->
+<g fill="#FFE88A">
+<path d="M100 22 L102 28 L108 30 L102 32 L100 38 L98 32 L92 30 L98 28 Z"/>
+<path d="M30 108 L32 114 L38 116 L32 118 L30 124 L28 118 L22 116 L28 114 Z"/>
+<path d="M170 108 L172 114 L178 116 L172 118 L170 124 L168 118 L162 116 L168 114 Z"/>
+</g>
+</svg>

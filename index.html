@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Magic Survival: Legacy</title>
+  <style>
+    /* ============================================================
+     БАЗА
+     ============================================================ */
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+    user-select:none;
+    -webkit-user-select:none;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:#000;
+  }
+
+    #game-canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      touch-action: none;
+    }
+
+    @font-face {
+      font-family: 'NotoEmoji';
+      src: url('assets/fonts/NotoColorEmoji-Regular.ttf') format('truetype');
+      font-display: swap;
+    }
+
+    .emoji, .spell-icon, .skill-emoji, .spell-slot .icon, .res-line span:first-child,
+  .choice-card .icon, .pause-item, .library-content, .ui-panel,
+  .ui-btn, .menu-btn, .pause-btn, .debug-button, #debug-panel,
+  .upg-card, .lib-tab, .tab-content {
+    font-family:sans-serif, 'NotoEmoji', 'Segoe UI Emoji', 'Apple Color Emoji';
+  }
+
+    /* ============================================================
+   КОРНЕВЫЕ ПЕРЕМЕННЫЕ
+   ============================================================ */
+    :root {
+      --ui-scale: 1;
+      /* 0.7 … 1.5, задаётся из настроек */
+      --hud-pad: 8px;
+      /* отступ от края — ФИКСИРОВАННЫЙ, не масштабируется */
+      --hud-w: calc(300px * var(--ui-scale));
+      --hud-h: calc(20px * var(--ui-scale));
+      --hud-font: calc(12px * var(--ui-scale));
+      --slot-size: calc(48px * var(--ui-scale));
+      --icon-size: calc(20px * var(--ui-scale));
+      --res-w: calc(180px * var(--ui-scale));
+      --res-h: calc(6px * var(--ui-scale));
+      --res-font: calc(10px * var(--ui-scale));
+      --boss-w: calc(520px * var(--ui-scale));
+      --boss-h: calc(22px * var(--ui-scale));
+      --boss-font: calc(12px * var(--ui-scale));
+    }
+
+    /* ============================================================
+     UI-КОНТЕЙНЕР
+     ============================================================ */
+    #ui-container {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      color: #fff;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    #ui-container .ui-btn,
+    #ui-container .pause-slot,
+    #ui-container .settings-slot,
+    #ui-container .spell-slot,
+    #ui-container .bottom-bar,
+    #ui-container .settings-menu,
+    #ui-container .settings-overlay,
+    #ui-container .debug-button {
+      pointer-events: auto;
+    }
+
+    #ui-container {
+      transform-origin: center center;
+    }
+
+    /* ============================================================
+     КНОПКИ
+     ============================================================ */
+    .ui-btn {
+      pointer-events: auto;
+      padding: 10px 16px;
+      margin: 5px;
+      cursor: pointer;
+      background: #161e40;
+      color: #fff;
+      border: 1px solid #3a4a90;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      touch-action: manipulation;
+    }
+
+    .ui-btn:hover {
+      background: #243270;
+    }
+
+    .ui-btn:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+    }
+
+    .ui-btn.primary {
+      background: #2a5a2a;
+      border-color: #4ca64c;
+      font-size: 16px;
+    }
+
+    .ui-btn.debug {
+      background: #3a1a1a;
+      border-color: #8a3a3a;
+      font-size: 11px;
+      padding: 6px 10px;
+    }
+
+    .ui-btn:focus {
+      outline: none;
+    }
+
+    .ui-btn.primary:focus {
+      background: #2a5a2a;
+    }
+
+    /* ============================================================
+   HP / XP — левый верх, фиксированный отступ
+   ============================================================ */
+    .hp-bar {
+      position: absolute;
+      left: var(--hud-pad);
+      top: var(--hud-pad);
+      width: var(--hud-w);
+      max-width: 40vw;
+      height: var(--hud-h);
+      background: #000a;
+      border: 1px solid #3a4a90;
+      border-radius: calc(6px * var(--ui-scale));
+      overflow: hidden;
+    }
+
+    .hp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #c33, #f66);
+      transition: width .2s;
+    }
+
+    .xp-bar {
+      position: absolute;
+      left: var(--hud-pad);
+      top: calc(var(--hud-pad) + var(--hud-h) + 6px * var(--ui-scale));
+      width: var(--hud-w);
+      max-width: 40vw;
+      height: calc(12px * var(--ui-scale));
+      background: #000a;
+      border: 1px solid #3a7a3a;
+      border-radius: calc(6px * var(--ui-scale));
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2e8b2e, #8aff8a);
+      transition: width .2s;
+    }
+
+    .hud-text {
+      position: absolute;
+      left: calc(var(--hud-pad) + 4px * var(--ui-scale));
+      top: calc(var(--hud-pad) + 1px * var(--ui-scale));
+      font-size: var(--hud-font);
+      pointer-events: none;
+      text-shadow: 0 0 2px #000;
+    }
+
+    .hud-text2 {
+      position: absolute;
+      left: calc(var(--hud-pad) + 4px * var(--ui-scale));
+      top: calc(var(--hud-pad) + var(--hud-h) + 7px * var(--ui-scale));
+      font-size: calc(10px * var(--ui-scale));
+      pointer-events: none;
+      text-shadow: 0 0 2px #000;
+    }
+
+    /* ============================================================
+   ПРАВЫЙ ВЕРХ: пауза, настройки, инфо, фьюжены
+   ============================================================ */
+    .pause-slot {
+      position: absolute;
+      right: var(--hud-pad);
+      top: var(--hud-pad);
+      pointer-events: auto;
+      z-index: 60;
+    }
+
+    #pause-btn {
+      min-width: var(--slot-size);
+      min-height: var(--slot-size);
+      font-size: calc(18px * var(--ui-scale));
+    }
+
+    .settings-slot {
+      position: absolute;
+      right: calc(var(--hud-pad) + var(--slot-size) + 4px);
+      top: var(--hud-pad);
+      pointer-events: auto;
+      z-index: 60;
+    }
+
+    .top-right {
+      position: absolute;
+      right: var(--hud-pad);
+      top: calc(var(--hud-pad) + var(--slot-size) + 6px);
+      text-align: right;
+      font-size: var(--hud-font);
+      pointer-events: none;
+      line-height: 1.6;
+      z-index: 20;
+      max-width: calc(var(--res-w) * 1.2);
+    }
+
+    .top-right div {
+      margin: 0;
+    }
+
+    .fps-counter {
+      position: absolute;
+      right: var(--hud-pad);
+      top: calc(var(--hud-pad) + var(--slot-size) + 6px + 4 * 1.6 * var(--hud-font));
+      font-size: calc(11px * var(--ui-scale));
+      color: #8aff8a;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    /* ============================================================
+     СЛОТЫ МАГИЙ
+     ============================================================ */
+    /*.bottom-bar { display:none !important; } */
+    .spell-slot {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      background: #0e1530;
+      border: 2px solid #3a4a90;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+      overflow: hidden;
+    }
+
+    .spell-slot.ready {
+      border-color: #8aff8a;
+    }
+
+    .spell-slot.active {
+      border-color: #ffd700;
+      box-shadow: 0 0 12px #ffd700;
+      animation: pulse-active 1s ease-in-out infinite;
+    }
+
+    @keyframes pulse-active {
+
+      0%,
+      100% {
+        box-shadow: 0 0 8px #ffd700;
+      }
+
+      50% {
+        box-shadow: 0 0 16px #ffd700, 0 0 24px #ffd700;
+      }
+    }
+
+    .spell-icon {
+      position: relative;
+      z-index: 2;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .spell-name {
+      font-size: 8px;
+      color: #ccc;
+    }
+
+    .spell-cd {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.5);
+      height: 0%;
+      pointer-events: none;
+      z-index: 1;
+      transition: height .1s linear;
+    }
+
+    /* 🆕 появление нового слота */
+    .spell-slot.newly-added {
+      animation: spell-slot-pop 2s ease-out;
+    }
+
+    @keyframes spell-slot-pop {
+      0% {
+        transform: scale(0.6);
+        opacity: 0;
+        box-shadow: 0 0 0 rgba(255, 215, 0, 0);
+      }
+
+      20% {
+        transform: scale(1.1);
+        opacity: 1;
+        box-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1;
+        box-shadow: 0 0 0 rgba(255, 215, 0, 0);
+      }
+    }
+
+    /* 🆕 имя всплывает при появлении */
+    .spell-slot.newly-added .spell-name {
+      animation: spell-name-pop 2s ease-out;
+    }
+
+    @keyframes spell-name-pop {
+      0% {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      20% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      80% {
+        opacity: 1;
+      }
+
+      100% {
+        opacity: 1;
+      }
+    }
+
+    /* 🆕 контейнер для слотов — внизу по центру в строчку */
+    .bottom-bar {
+      position: absolute;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: row;
+      gap: 4px;
+      justify-content: center;
+      align-items: center;
+      pointer-events: none;
+      flex-wrap: nowrap;
+      /* 🆕 строго в 1 строчку */
+      max-width: 520px;
+      z-index: 25;
+    }
+
+    /* ============================================================
+   РЕЗОНАНС / ФЬЮЖЕНЫ — под инфо-полем, фикс. отступ
+   ============================================================ */
+    .resonance-bar {
+      position: absolute;
+      right: var(--hud-pad);
+      top: calc(var(--hud-pad) + var(--slot-size) + 6px + 4 * 1.6 * var(--hud-font) + 1.6 * var(--hud-font));
+      width: var(--res-w);
+      pointer-events: none;
+      font-size: var(--res-font);
+      z-index: 20;
+    }
+
+    .res-line {
+      margin: 2px 0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .res-fill {
+      height: var(--res-h);
+      background: #222;
+      border-radius: calc(3px * var(--ui-scale));
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .res-inner {
+      height: 100%;
+    }
+
+    .res-toast {
+      margin-top: 4px;
+      width: 100%;
+      text-align: center;
+      font-size: calc(11px * var(--ui-scale));
+      font-weight: bold;
+      text-shadow: 0 0 6px currentColor, 0 0 12px currentColor;
+      pointer-events: none;
+      display: none;
+    }
+
+    .res-toast.show {
+      display: block;
+    }
+
+    .event-toast {
+      position: absolute;
+      left: var(--hud-pad);
+      top: calc(var(--hud-pad) + var(--hud-h) + 6px * var(--ui-scale) + 12px * var(--ui-scale) + 6px + var(--slot-size) + 6px);
+      width: var(--hud-w);
+      max-width: 40vw;
+      text-align: center;
+      font-size: calc(12px * var(--ui-scale));
+      font-weight: bold;
+      color: #ffd700;
+      text-shadow: 0 0 6px #ffd700, 0 0 12px #ffd700;
+      pointer-events: none;
+      z-index: 26;
+      display: none;
+    }
+
+    .event-toast .event-line {
+      margin: 2px 0;
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 4px;
+      padding: 2px 6px;
+    }
+
+    /* ============================================================
+   СКИЛЛЫ — под HP, левый верх
+   ============================================================ */
+    .skill-icons {
+      position: absolute;
+      left: var(--hud-pad);
+      top: calc(var(--hud-pad) + var(--hud-h) + 6px * var(--ui-scale) + 12px * var(--ui-scale) + 6px);
+      display: flex;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    .skill-icon {
+      position: relative;
+      width: var(--slot-size);
+      height: var(--slot-size);
+      background: #0e1530;
+      border: 2px solid #3a4a90;
+      border-radius: calc(6px * var(--ui-scale));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .skill-icon.ready {
+      border-color: #4caf50;
+      box-shadow: 0 0 8px #4caf50;
+    }
+
+    .skill-icon.active {
+      border-color: #ffd700;
+      box-shadow: 0 0 12px #ffd700;
+    }
+
+    .skill-emoji {
+      position: relative;
+      z-index: 2;
+      font-size: calc(22px * var(--ui-scale));
+    }
+
+    .skill-radar {
+      position: absolute;
+      inset: 0;
+      border-radius: calc(6px * var(--ui-scale));
+      pointer-events: none;
+      z-index: 1;
+      transition: background .1s linear;
+    }
+
+    .barrier-overlay {
+      position: absolute;
+      inset: 4px;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .barrier-count {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: calc(20px * var(--ui-scale));
+      font-weight: bold;
+      color: #222;
+      text-shadow: 0 0 4px #fff, 0 0 4px #fff;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .skill-duration {
+      position: absolute;
+      inset: 0;
+      border: 2px solid #ffd700;
+      border-radius: calc(6px * var(--ui-scale));
+      pointer-events: none;
+      z-index: 2;
+      box-shadow: 0 0 10px #ffd700;
+    }
+
+    /* ============================================================
+   BOSS BAR — по центру верх, не пересекается с HP
+   ============================================================ */
+    .boss-bar {
+      position: absolute;
+      top: var(--hud-pad);
+      left: 50%;
+      transform: translateX(-50%);
+      width: var(--boss-w);
+      max-width: 50vw;
+      /* не наезжает на HP-блок */
+      pointer-events: none;
+      display: none;
+    }
+
+    .boss-bar.active {
+      display: block;
+    }
+
+    .boss-fill-outer {
+      height: var(--boss-h);
+      background: #000a;
+      border: 2px solid #ff3030;
+      border-radius: calc(11px * var(--ui-scale));
+      overflow: hidden;
+    }
+
+    .boss-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff2020, #ff6060);
+      width: 0%;
+      transition: width .2s;
+    }
+
+    .boss-text {
+      text-align: center;
+      font-size: var(--boss-font);
+      margin-top: 3px;
+      color: #ff6060;
+    }
+
+    /* ============================================================
+     TOAST
+     ============================================================ */
+    .toast-layer {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .toast {
+      background: rgba(0, 0, 0, .85);
+      padding: 5px 12px;
+      margin: 3px;
+      border: 1px solid #ffd700;
+      border-radius: 4px;
+      font-size: 12px;
+      display: inline-block;
+    }
+
+    /* ============================================================
+     МАГАЗИН / КАРТОЧКИ
+     ============================================================ */
+    .upg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .upg-card {
+      background: #0e1530;
+      border: 1px solid #2a3a70;
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: border-color .15s, box-shadow .15s;
+    }
+
+    .upg-card.maxed {
+      border-color: #ffd700;
+    }
+
+    .upg-card:hover {
+      border-color: #7a9aff;
+      box-shadow: 0 0 8px rgba(122, 154, 255, 0.3);
+    }
+
+    .upg-card.selected {
+      border-color: #c080ff;
+      box-shadow: 0 0 10px rgba(192, 128, 255, 0.5);
+    }
+
+    .upg-bar {
+      height: 6px;
+      background: #000;
+      border-radius: 3px;
+      margin: 6px 0;
+      overflow: hidden;
+    }
+
+    .upg-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3a4a90, #7a9aff);
+    }
+
+    .upg-title {
+      font-size: 13px;
+      font-weight: bold;
+      color: #7a9aff;
+      text-shadow: 0 0 6px rgba(122, 154, 255, 0.6);
+    }
+
+    .choice-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    .choice-card {
+      background: #0e1530;
+      border: 2px solid #3a4a90;
+      border-radius: 10px;
+      padding: 16px;
+      width: 160px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      touch-action: manipulation;
+    }
+
+    .choice-card:hover {
+      border-color: #7a9aff;
+    }
+
+    .choice-card .icon {
+      font-size: 36px;
+    }
+
+    .choice-card .name {
+      font-size: 14px;
+      font-weight: bold;
+      color: #7a9aff;
+      margin: 6px 0 3px;
+    }
+
+    .choice-card .desc {
+      font-size: 10px;
+      color: #aaa;
+    }
+
+    .choice-card.ultimate {
+      border-color: #ffd700;
+    }
+
+    .choice-card .info-btn {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      background: #000a;
+      border: 1px solid #666;
+      color: #aaa;
+      font-size: 11px;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      line-height: 16px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .tab-btn {
+      display: inline-block;
+    }
+
+    .tab-content {
+      margin-top: 8px;
+      padding: 12px;
+      border: 1px solid #2a3a70;
+      background: #080e20;
+      border-radius: 6px;
+      line-height: 1.5;
+      font-size: 12px;
+    }
+
+    h2,
+    h3 {
+      margin: 0 0 10px 0;
+      color: #7a9aff;
+    }
+
+    /* ============================================================
+     КНОПКИ С ИКОНКАМИ
+     ============================================================ */
+    .btn-icon {
+      width: 18px;
+      height: 18px;
+      vertical-align: middle;
+      margin-right: 6px;
+      image-rendering: pixelated;
+    }
+
+    .btn-text {
+      vertical-align: middle;
+    }
+
+    .button-row {
+      text-align: center;
+      margin-top: 24px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* ============================================================
+     DRAG HANDLE (shop.js)
+     ============================================================ */
+    .drag-handle {
+      cursor: grab;
+      user-select: none;
+    }
+
+    .drag-handle:active,
+    .drag-handle.dragging {
+      cursor: grabbing;
+    }
+
+    /* ============================================================
+   DEBAG — правый низ, фикс. отступ
+   ============================================================ */
+    .debug-button {
+      position: absolute;
+      bottom: var(--hud-pad);
+      right: var(--hud-pad);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      pointer-events: auto;
+      max-height: calc(100vh - 200px);
+      overflow-y: auto;
+      z-index: 100;
+    }
+
+    .debug-button .debug-inner {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .debug-button.open .debug-inner {
+      display: flex;
+    }
+
+    #debug-panel {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(5, 10, 25, 0.92);
+      border-top: 2px solid #3a4a90;
+      pointer-events: auto;
+      font-size: calc(11px * var(--ui-scale));
+      max-height: 240px;
+      overflow-y: auto;
+      color: #fff;
+      padding: 6px 10px;
+      z-index: 100;
+      display: none;
+    }
+
+    #debug-panel.open {
+      display: block;
+    }
+
+    #debug-panel .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin: 3px 0;
+    }
+
+    #debug-panel .slider {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: #0e1530;
+      padding: 3px 6px;
+      border-radius: 4px;
+    }
+
+    #debug-panel .slider input[type=range] {
+      width: 80px;
+    }
+
+    #debug-panel .slider .val {
+      color: #8aff8a;
+      font-weight: bold;
+      min-width: 45px;
+      text-align: right;
+    }
+
+    #debug-panel .stats-box {
+      background: #0e1530;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-family: monospace;
+      font-size: calc(10px * var(--ui-scale));
+      max-height: 100px;
+      overflow-y: auto;
+      min-width: 200px;
+    }
+
+    #debug-panel .btn-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    #debug-panel .ui-btn {
+      padding: 4px 8px;
+      font-size: calc(11px * var(--ui-scale));
+      margin: 0;
+    }
+
+
+    /* ============================================================
+     BODY STATE
+     ============================================================ */
+    body:not(.ingame) .skill-icons,
+    body:not(.ingame) .bottom-bar,
+    body:not(.ingame) .resonance-bar,
+    body:not(.ingame) .top-right,
+    body:not(.ingame) .fps-counter,
+    body.paused .skill-icons,
+    body.paused .bottom-bar,
+    body.paused .resonance-bar,
+    body.paused .top-right,
+    body.paused .fps-counter,
+    body.gameover .skill-icons,
+    body.gameover .bottom-bar,
+    body.gameover .resonance-bar,
+    body.gameover .top-right,
+    body.gameover .fps-counter {
+      display: none;
+    }
+
+    body.paused .res-toast,
+    body.gameover .res-toast {
+      display: none;
+    }
+
+    body.paused #joystick-click,
+    body.paused .pause-slot,
+    body.gameover #joystick-click,
+    body.gameover .pause-slot {
+      display: none;
+    }
+
+    /* ============================================================
+     SPLASH / MENU
+     ============================================================ */
+    .ui-panel {
+      position: absolute;
+      inset: 0;
+      background: rgba(3, 3, 12, 0.96);
+      pointer-events: auto;
+      padding: 20px;
+      box-sizing: border-box;
+      overflow-y: auto;
+      overflow-x: hidden;
+      max-width: 100vw;
+      max-height: 100vh;
+      z-index: 200;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .ui-panel::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .ui-panel::-webkit-scrollbar-thumb {
+      background: #3a4a90;
+      border-radius: 3px;
+    }
+
+    .ui-panel .ui-btn,
+    .ui-panel .menu-btn,
+    .ui-panel .pause-btn {
+      max-width: calc(100% - 12px);
+      word-wrap: break-word;
+    }
+
+    .splash-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .splash-title {
+      font-size: 44px;
+      font-weight: bold;
+      color: #7a9aff;
+      text-shadow: 0 0 20px #3a4a90, 0 0 40px #3a4a90;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .splash-subtitle {
+      font-size: 18px;
+      color: #ffd700;
+      text-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+      margin-bottom: 40px;
+      text-align: center;
+    }
+
+    .splash-enter {
+      font-size: 20px;
+      padding: 14px 36px;
+      background: #2a5a2a;
+      border-color: #4ca64c;
+      box-shadow: 0 0 12px rgba(76, 166, 76, 0.5);
+    }
+
+    .splash-footer {
+      position: absolute;
+      bottom: 16px;
+      color: #555;
+      font-size: 11px;
+    }
+
+    .menu-title {
+      font-size: 32px;
+      color: #7a9aff;
+      text-align: center;
+      text-shadow: 0 0 12px #3a4a90;
+      margin: 30px 0;
+    }
+
+    .menu-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    .menu-btn {
+      width: 100%;
+      padding: 16px 24px;
+      background: #161e40;
+      color: #fff;
+      border: 2px solid #3a4a90;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+
+    .menu-btn:hover {
+      background: #243270;
+      border-color: #7a9aff;
+      box-shadow: 0 0 12px rgba(122, 154, 255, 0.4);
+    }
+
+    .exchange-placeholder {
+      text-align: center;
+      padding: 40px;
+      color: #aaa;
+      font-size: 16px;
+    }
+
+    .library-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      justify-content: center;
+    }
+
+    .lib-tab {
+      padding: 8px 14px;
+      background: #161e40;
+      color: #fff;
+      border: 1px solid #3a4a90;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .lib-tab.active {
+      background: #4560c0;
+      border-color: #7a9aff;
+    }
+
+    .lib-tab:hover {
+      background: #243270;
+    }
+
+    .library-content {
+      background: rgba(14, 21, 48, 0.7);
+      border: 1px solid #3a4a90;
+      border-radius: 8px;
+      padding: 16px;
+      min-height: 200px;
+    }
+
+    /* ============================================================
+     PAUSE SCREEN
+     ============================================================ */
+    .pause-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(2px);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 60px 20px 40px;
+      overflow-y: auto;
+      pointer-events: auto;
+    }
+
+    .pause-summary {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 16px;
+      font-size: 15px;
+      color: #e0e8ff;
+    }
+
+    .pause-summary b {
+      color: #ffd700;
+    }
+
+    .pause-screen.gameover-mode .pause-header {
+      color: #ff6060;
+      text-shadow: 0 0 12px #8a2020;
+    }
+
+    .pause-header {
+      font-size: 32px;
+      font-weight: bold;
+      color: #7a9aff;
+      text-shadow: 0 0 10px #3a4a90;
+      margin-bottom: 20px;
+    }
+
+    .pause-stats-title {
+      font-size: 18px;
+      color: #ffd700;
+      margin-bottom: 10px;
+      text-shadow: 0 0 6px rgba(255, 215, 0, 0.4);
+    }
+
+    .pause-stats {
+      border-collapse: collapse;
+      background: rgba(14, 21, 48, 0.9);
+      border: 1px solid #3a4a90;
+      border-radius: 8px;
+      min-width: 420px;
+      font-size: 14px;
+    }
+
+    .pause-stats th,
+    .pause-stats td {
+      padding: 6px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(58, 74, 144, 0.4);
+    }
+
+    .pause-stats th {
+      color: #8ab0ff;
+      font-weight: bold;
+    }
+
+    .pause-stats td {
+      color: #e0e8ff;
+    }
+
+    .pause-stats tr:last-child td {
+      border-bottom: none;
+    }
+
+    .pause-total {
+      margin: 20px 0;
+      font-size: 20px;
+      color: #ffd700;
+      text-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
+    }
+
+    .pause-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .pause-btn {
+      padding: 10px 16px;
+      background: #161e40;
+      color: #fff;
+      border: 1px solid #3a4a90;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+      touch-action: manipulation;
+    }
+
+    .pause-btn:hover {
+      background: #243270;
+      border-color: #7a9aff;
+    }
+
+    .pause-btn.active {
+      background: #4560c0;
+      border-color: #7a9aff;
+    }
+
+    .pause-btn.primary {
+      background: #2a5a2a;
+      border-color: #4ca64c;
+      font-weight: bold;
+    }
+
+    .pause-btn.primary:hover {
+      background: #3a7a3a;
+    }
+
+    .pause-tab-content {
+      display: none;
+      background: rgba(14, 21, 48, 0.7);
+      border: 1px solid #3a4a90;
+      border-radius: 8px;
+      padding: 16px;
+      max-width: 700px;
+      width: 100%;
+    }
+
+    .pause-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 8px;
+    }
+
+    .pause-item {
+      padding: 10px;
+      background: #0e1530;
+      border: 1px solid #2a3a70;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .pause-item.rarity-common {
+      border-color: #555;
+    }
+
+    .pause-item.rarity-rare {
+      border-color: #4c8ab0;
+    }
+
+    .pause-item.rarity-epic {
+      border-color: #b070e0;
+    }
+
+    .pause-item.rarity-legendary {
+      border-color: #ffd700;
+      box-shadow: 0 0 8px rgba(255, 215, 0, 0.3);
+    }
+
+    .pause-empty {
+      text-align: center;
+      color: #666;
+      font-style: italic;
+      padding: 20px;
+      font-size: 13px;
+    }
+
+    /* ============================================================
+     SETTINGS
+     ============================================================ */
+    .settings-slot {
+      position: absolute;
+      right: 52px;
+      top: 8px;
+      pointer-events: auto;
+      z-index: 60;
+    }
+
+    .settings-menu {
+      position: absolute;
+      right: 10px;
+      top: 50px;
+      background: rgba(5, 10, 25, 0.95);
+      border: 1px solid #3a4a90;
+      border-radius: 8px;
+      padding: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 210;
+      min-width: 180px;
+    }
+
+    .settings-menu.open {
+      display: flex;
+    }
+
+    .settings-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 190;
+      display: none;
+    }
+
+    .settings-overlay.open {
+      display: block;
+    }
+
+    /* ============================================================
+     DYING
+     ============================================================ */
+
+    body.dying .skill-icons,
+    body.dying .bottom-bar,
+    body.dying .resonance-bar,
+    body.dying .top-right,
+    body.dying .fps-counter,
+    body.dying .pause-slot {
+      display: none !important;
+    }
+
+    /* ============================================================
+     SPELL TOOLTIP / SKILL CD
+     ============================================================ */
+    .spell-tooltip {
+      position: fixed;
+      background: rgba(0, 0, 0, 0.92);
+      border: 1px solid #3a4a90;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: #fff;
+      pointer-events: none;
+      z-index: 300;
+      display: none;
+      max-width: 240px;
+      box-shadow: 0 0 10px rgba(122, 154, 255, 0.5);
+      white-space: nowrap;
+    }
+
+    .skill-cd-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.85);
+      height: 0%;
+      pointer-events: none;
+      z-index: 3;
+      transition: height .1s linear;
+    }
+
+    .skill-cd-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: bold;
+      color: #fff;
+      text-shadow: 0 0 4px #000, 0 0 4px #000;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* ============================================================
+     RUN CHOISE LOGIC
+    ============================================================ */
+    .run-select-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin: 20px 0;
+    }
+
+    .run-arrow {
+      font-size: 48px;
+      background: none;
+      border: none;
+      color: #7a9aff;
+      cursor: pointer;
+      padding: 10px 20px;
+      touch-action: manipulation;
+    }
+
+    .run-arrow:hover {
+      color: #fff;
+    }
+
+    .run-preview {
+      width: 90vw;
+      max-width: 800px;
+      height: 50vh;
+      max-height: 500px;
+      background-size: cover;
+      background-position: center;
+      border: 2px solid #3a4a90;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .run-name {
+      font-size: clamp(28px, 5vw, 56px);
+      color: #ffd700;
+      text-shadow: 0 2px 8px #000, 0 0 12px #000;
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      border-radius: 0;
+    }
+
+    @media (max-width: 600px) {
+      .run-arrow {
+        font-size: 32px;
+        padding: 6px 12px;
+      }
+
+      .run-preview {
+        width: 80vw;
+        height: 35vh;
+      }
+    }
+
+    /* ============================================================
+     ПЛАНШЕТ / МОБИЛКИ
+     ============================================================ */
+    @media (max-width:600px) {
+      .hp-bar {
+        width: 200px;
+      }
+
+      .pause-slot .ui-btn {
+        padding: 10px;
+        font-size: 20px;
+      }
+
+      .top-right {
+        font-size: 12px;
+      }
+
+      .choice-grid {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .choice-card {
+        width: 90%;
+        max-width: 320px;
+      }
+
+      .pause-stats {
+        min-width: 0;
+        width: 100%;
+      }
+
+      .pause-stats th,
+      .pause-stats td {
+        padding: 4px 8px;
+        font-size: 12px;
+      }
+
+      .pause-screen {
+        padding: 30px 12px 20px;
+      }
+
+      .splash-title {
+        font-size: 32px;
+      }
+
+      .splash-subtitle {
+        font-size: 14px;
+      }
+
+      .menu-title {
+        font-size: 24px;
+      }
+    }
+
+    /* ============================================================
+     ТАЧ-УСТРОЙСТВА: увеличенные тач-таргеты
+     ============================================================ */
+    @media (pointer:coarse) {
+
+      .ui-btn,
+      .pause-btn,
+      .menu-btn,
+      .lib-tab {
+        min-height: 44px;
+        min-width: 44px;
+      }
+
+      .spell-slot,
+      .skill-icon {
+        width: 56px;
+        height: 56px;
+      }
+
+      .choice-card {
+        min-width: 140px;
+      }
+    }
+
+    /* ============================================================
+     БЕЗ HOVER НА ТВ/ТАЧАХ (hover «залипает»)
+     ============================================================ */
+    @media (hover:none) {
+
+      .ui-btn:hover,
+      .menu-btn:hover,
+      .pause-btn:hover,
+      .upg-card:hover,
+      .lib-tab:hover,
+      .choice-card:hover {
+        background: inherit;
+        border-color: inherit;
+        box-shadow: none;
+      }
+
+      .lib-tab.active {
+        background: #4560c0;
+        border-color: #7a9aff;
+      }
+    }
+
+    /* ============================================================
+     DEBAG НЕ НУЖЕН НА ТЕЛЕФОНЕ
+     ============================================================ */
+    @media (max-width:900px),
+    (pointer:coarse) {
+
+      #debug-panel,
+      .debug-button {
+        display: none !important;
+      }
+    }
+
+    /* ============================================================
+     iOS SAFARI: scale ломает скролл — отключаем на узких
+     ============================================================ */
+    @media (max-width:900px) {
+      #ui-container {
+        transform: none !important;
+      }
+    }
+
+    /* ============================================================
+     FALLBACK GAP ДЛЯ СТАРЫХ ТВ (WebOS 3/4, Tizen 4)
+     ============================================================ */
+    @supports not (gap:1px) {
+      .bottom-bar>*+* {
+        margin-left: 4px;
+      }
+
+      .res-line>*+* {
+        margin-left: 4px;
+      }
+
+      .pause-buttons>*+* {
+        margin-left: 10px;
+      }
+
+      .menu-grid>*+* {
+        margin-top: 14px;
+      }
+
+      .skill-icons>*+* {
+        margin-left: 6px;
+      }
+
+      .library-tabs>*+* {
+        margin-left: 8px;
+      }
+    }
+
+    @media (max-width:900px) {
+
+      .hp-bar,
+      .xp-bar {
+        max-width: 180px;
+      }
+
+      .top-right {
+        font-size: 11px;
+      }
+
+      .resonance-bar {
+        width: 120px;
+      }
+
+      .res-bar {
+        width: 120px;
+      }
+
+      .skill-icons {
+        transform: scale(0.8);
+        transform-origin: top left;
+      }
+    }
+
+    @media (max-width:600px) {
+
+      .hp-bar,
+      .xp-bar {
+        max-width: 140px;
+      }
+
+      .resonance-bar,
+      .res-bar {
+        width: 100px;
+      }
+
+      .top-right {
+        font-size: 10px;
+      }
+    }
+
+    /* ============================================================
+   МОБИЛЬНАЯ РАСКЛАДКА
+   ============================================================ */
+    @media (max-width: 600px) {
+      :root {
+        --hud-pad: 6px;
+        --hud-w: calc(200px * var(--ui-scale));
+        --hud-font: calc(11px * var(--ui-scale));
+        --slot-size: calc(40px * var(--ui-scale));
+        --res-w: calc(120px * var(--ui-scale));
+      }
+
+      .top-right {
+        font-size: 10px;
+      }
+
+      .boss-bar {
+        max-width: 70vw;
+      }
+
+      .resonance-bar {
+        display: none;
+      }
+
+      /* фьюжены переезжают вниз */
+      .res-toast {
+        display: none;
+      }
+    }
+
+    /* ============================================================
+   УЛЬТРАШИРОКИЕ: группировка к краям
+   ============================================================ */
+    @media (min-width: 1920px) {
+      :root {
+        --hud-pad: 16px;
+      }
+
+      .top-right {
+        max-width: 300px;
+      }
+    }
+
+    /* ============================================================
+     FALLBACK BACKDROP-FILTER
+     ============================================================ */
+    @supports not (backdrop-filter:blur(2px)) {
+      .pause-screen {
+        background: rgba(0, 0, 0, 0.95);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="game-canvas"></canvas>
+  <div id="ui-container"></div>
+
+  <!-- ===== 1. БАЗА (CONFIG + UTILS) ===== -->
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/pool.js"></script>
+  <script src="js/lang.js"></script>
+
+  <!-- ===== 2. DATA (заполняют CONFIG) ===== -->
+  <script src="js/data/magics.js"></script>
+  <script src="js/data/enemies.js"></script>
+  <script src="js/data/artifacts.js"></script>
+  <script src="js/data/buffs.js"></script>
+  <script src="js/data/buttons.js"></script>
+  <script src="js/data/shop.js"></script>
+
+  <!-- ===== 3. ЗАГРУЗЧИК ДАННЫХ ===== -->
+  <script src="js/dataLoader.js"></script>
+
+  <!-- ===== 4. АУДИО ===== -->
+  <script src="js/audio.js"></script>
+
+  <!-- ===== 5. ДЕБАГ (ДО magicSystem — используется в update) ===== -->
+  <script src="js/debug.js"></script>
+
+  <!-- ===== 6. ИГРОВЫЕ СИСТЕМЫ ===== -->
+  <script src="js/world.js"></script>
+  <script src="js/saveSystem.js"></script>
+  <script src="js/wikiData.js"></script>
+  <script src="js/bestiary.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/entity.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/obelisks.js"></script>
+  <script src="js/pickupEvents.js"></script>
+  <script src="js/npcManager.js"></script>
+  <script src="js/damageNumbers.js"></script>
+  <script src="js/magicTypes.js"></script>
+  <script src="js/artifactSystem.js"></script>
+  <script src="js/magicSystem.js"></script>
+  <script src="js/resonanceSystem.js"></script>
+  <script src="js/petSystem.js"></script>
+  <script src="js/xpSystem.js"></script>
+  <script src="js/upgradeSystem.js"></script>
+  <script src="js/dropSystem.js"></script>
+  <script src="js/bossfight.js"></script>
+  <script src="js/levelSystem.js"></script>
+
+  <!-- ===== 7. РЕНДЕР + UI ===== -->
+  <script src="js/spriteResolver.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/ui/screens.js"></script>
+  <script src="js/ui/shop.js"></script>
+  <script src="js/ui/pause.js"></script>
+  <script src="js/ui/levelup.js"></script>
+  <script src="js/ui/hud.js"></script>
+  <script src="js/ui/settings.js"></script>
+  <script src="js/ui.js"></script>
+
+  <!-- ===== 8. ГЛАВНЫЙ ЦИКЛ ===== -->
+  <script src="js/main.js"></script>
+</body>
+
+</html>
