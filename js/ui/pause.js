@@ -20,13 +20,6 @@ var UIPause = {
     var isGameOver = (mode === 'gameover');
     if (isGameOver) {
       document.body.classList.remove('paused');
-      // 🆕 вернуть музыку (если забег)
-      if (GameLogic.started && GameLogic.currentRun) {
-        var runCfg = CONFIG.runs[(GameLogic.currentRun || 1) - 1];
-        if (runCfg && runCfg.music) AudioManager.playMusic(runCfg.music);
-      } else {
-        AudioManager.playMusic('assets/sound/music_main.ogg');
-      }
       document.body.classList.add('gameover');
     } else {
       document.body.classList.add('paused');

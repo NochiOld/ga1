@@ -1,21 +1,23 @@
 /* ============================================================
-   AUDIO.JS — загрузка и воспроизведение звуков.
-   🎵 Две шины громкости: music (фоновая) и sfx (всё остальное).
-   Кэш Audio() по пути.
-   Автоплей заблокирован браузером → включается после первого клика.
+   AUDIO.JS — Web Audio API (без <audio>, без системного плеера).
+   🎵 Две шины: music (фоновая) и sfx (эффекты).
    ============================================================ */
    var AudioManager = {
-    cache: {},
+    ctx: null,              // AudioContext
+    buffers: {},            // path → AudioBuffer
+    loading: {},            // path → Promise
     unlocked: false,
-    volume: 0.5,          // общая (legacy, не используется для новых)
-    musicVolume: 0.5,     // 🆕 громкость фоновой музыки (0..1)
-    sfxVolume: 0.7,       // 🆕 громкость эффектов (0..1)
-    musicTrack: null,     // 🆕 текущий фоновый трек (Audio)
-    musicPath: null,      // 🆕 путь текущей музыки
+    musicVolume: 0.5,
+    sfxVolume: 0.7,
+    musicSource: null,      // текущий AudioBufferSourceNode (музыка)
+    musicPath: null,
+    musicGain: null,        // GainNode для музыки
+    sfxGain: null,          // GainNode для эффектов
+    _pendingMusic: null,
+    _sdkPaused: false,
   
     init: function () {
       var self = this;
-      // загрузка сохранённых громкостей
       try {
         var mv = localStorage.getItem('ms2_music_volume');
         var sv = localStorage.getItem('ms2_sfx_volume');
@@ -23,12 +25,25 @@
         if (sv !== null) this.sfxVolume = Math.max(0, Math.min(1, parseFloat(sv)));
       } catch (e) {}
   
-      // 🐛 разблокировка звука после первого клика
+      // AudioContext создаётся при первом клике (autoplay policy)
       var unlock = function () {
+        if (!self.ctx) {
+          try {
+            self.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            self.musicGain = self.ctx.createGain();
+            self.musicGain.gain.value = self.musicVolume;
+            self.musicGain.connect(self.ctx.destination);
+            self.sfxGain = self.ctx.createGain();
+            self.sfxGain.gain.value = self.sfxVolume;
+            self.sfxGain.connect(self.ctx.destination);
+          } catch (e) { console.warn('[Audio] AudioContext failed:', e); }
+        }
+        if (self.ctx && self.ctx.state === 'suspended') {
+          self.ctx.resume().catch(function () {});
+        }
         self.unlocked = true;
         document.removeEventListener('click', unlock);
         document.removeEventListener('keydown', unlock);
-        // если была отложенная музыка — запустить
         if (self._pendingMusic) {
           var m = self._pendingMusic;
           self._pendingMusic = null;
@@ -37,90 +52,106 @@
       };
       document.addEventListener('click', unlock);
       document.addEventListener('keydown', unlock);
+  
+      // 🆕 SDK-пауза / resume
+      if (typeof ysdk !== 'undefined' && ysdk.on) {
+        ysdk.on('game_api_pause', function () {
+          self._sdkPaused = true;
+          self.stopMusic();
+        });
+        ysdk.on('game_api_resume', function () {
+          self._sdkPaused = false;
+          if (self.musicPath) self.playMusic(self.musicPath);
+        });
+      }
     },
   
-    // 🆕 определить, музыка это или эффект (по пути)
     _isMusic: function (path) {
       if (!path) return false;
-      return path.indexOf('/music/') !== -1 ||
-             path.indexOf('\\music\\') !== -1 ||
-             path.indexOf('music_') !== -1 ||
-             path.indexOf('bgm') !== -1;
+      return path.indexOf('assets/music/') !== -1 ||
+             path.indexOf('assets\\music\\') !== -1;
     },
   
-    // 🆕 громкость для конкретного пути
     _volumeFor: function (path) {
       return this._isMusic(path) ? this.musicVolume : this.sfxVolume;
     },
   
-    load: function (path) {
-      if (!path) return null;                       // ✅ исправлено
-      if (this.cache[path]) return this.cache[path];
-      var audio = new Audio(path);
-      audio.volume = this._volumeFor(path);
-      audio.preload = 'auto';
-      this.cache[path] = audio;
-      return audio;
+    // 🆕 загрузка буфера (fetch + decodeAudioData)
+    _loadBuffer: function (path) {
+      var self = this;
+      if (this.buffers[path]) return Promise.resolve(this.buffers[path]);
+      if (this.loading[path]) return this.loading[path];
+      if (!this.ctx) return Promise.reject('no ctx');
+      this.loading[path] = fetch(path)
+        .then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.arrayBuffer();
+        })
+        .then(function (ab) { return self.ctx.decodeAudioData(ab); })
+        .then(function (buf) {
+          self.buffers[path] = buf;
+          delete self.loading[path];
+          return buf;
+        })
+        .catch(function (err) {
+          console.warn('[Audio] load failed:', path, err && err.message);
+          delete self.loading[path];
+          throw err;
+        });
+      return this.loading[path];
     },
   
+    // 🆕 play (sfx)
     play: function (path) {
-      if (!this.unlocked) return;                   // ✅ исправлено
-      var audio = this.load(path);
-      if (!audio) return;                           // ✅ исправлено
-      try {
-        audio.volume = this._volumeFor(path);
-        audio.currentTime = 0;
-        audio.play().catch(function () {});
-      } catch (e) { /* ignore */ }
+      if (!path || !this.unlocked || !this.ctx || this._sdkPaused) return;
+      var self = this;
+      this._loadBuffer(path).then(function (buf) {
+        if (self._sdkPaused) return;
+        var src = self.ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(self.sfxGain);
+        src.start(0);
+      }).catch(function () {});
     },
   
-    // 🆕 фоновая музыка (циклично)
+    // 🆕 playMusic (циклично)
     playMusic: function (path) {
       if (!path) return;
-      // если уже играет этот трек — не перезапускать
-      if (this.musicPath === path && this.musicTrack && !this.musicTrack.paused) return;
-      // остановить предыдущий
+      if (this._sdkPaused) { this._pendingMusic = path; return; }
+      if (this.musicPath === path && this.musicSource) return;
       this.stopMusic();
-      if (!this.unlocked) {
-        this._pendingMusic = path;
-        return;
-      }
-      var audio = this.load(path);
-      if (!audio) return;
-      try {
-        audio.loop = true;
-        audio.volume = this.musicVolume;
-        audio.currentTime = 0;
-        audio.play().catch(function () {});
-        this.musicTrack = audio;
-        this.musicPath = path;
-      } catch (e) {}
+      if (!this.unlocked || !this.ctx) { this._pendingMusic = path; return; }
+      var self = this;
+      this._loadBuffer(path).then(function (buf) {
+        if (self._sdkPaused) return;
+        self.stopMusic();
+        var src = self.ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        src.connect(self.musicGain);
+        src.start(0);
+        self.musicSource = src;
+        self.musicPath = path;
+      }).catch(function () {});
     },
   
     stopMusic: function () {
-      if (this.musicTrack) {
-        try { this.musicTrack.pause(); this.musicTrack.currentTime = 0; } catch (e) {}
-        this.musicTrack = null;
-        this.musicPath = null;
+      if (this.musicSource) {
+        try { this.musicSource.stop(0); } catch (e) {}
+        this.musicSource = null;
       }
+      this.musicPath = null;
     },
   
-    // 🆕 установить громкость музыки (0..1) + сохранить
     setMusicVolume: function (v) {
       this.musicVolume = Math.max(0, Math.min(1, v));
-      if (this.musicTrack) this.musicTrack.volume = this.musicVolume;
+      if (this.musicGain) this.musicGain.gain.value = this.musicVolume;
       try { localStorage.setItem('ms2_music_volume', String(this.musicVolume)); } catch (e) {}
     },
   
-    // 🆕 установить громкость эффектов (0..1) + сохранить
     setSfxVolume: function (v) {
       this.sfxVolume = Math.max(0, Math.min(1, v));
-      // обновить громкость у всех закэшированных не-музыкальных
-      for (var k in this.cache) {
-        if (!this._isMusic(k)) {
-          try { this.cache[k].volume = this.sfxVolume; } catch (e) {}
-        }
-      }
+      if (this.sfxGain) this.sfxGain.gain.value = this.sfxVolume;
       try { localStorage.setItem('ms2_sfx_volume', String(this.sfxVolume)); } catch (e) {}
     }
   };

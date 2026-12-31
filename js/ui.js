@@ -211,6 +211,13 @@ var UI = {
 			this._openPauseScreen();
 		} else {
 			this._closePauseScreen();
+			// 🆕 вернуть музыку биома при resume
+			if (GameLogic.started && GameLogic.currentRun) {
+				var runCfg = CONFIG.runs[(GameLogic.currentRun || 1) - 1];
+				if (runCfg && runCfg.music) {
+					AudioManager.playMusic(runCfg.music);
+				}
+			}
 			GameLogic._resumeAt = performance.now() + 1500;
 			GameLogic.lastTime = performance.now();
 			GameLogic.isRunning = true;
@@ -430,6 +437,15 @@ var UI = {
 			GameLogic._resumeAt = performance.now() + 500;
 			document.body.classList.remove('paused');
 			document.body.classList.add('ingame');
+		}
+		// 🆕 вернуть музыку (биом / меню) после закрытия настроек
+		if (GameLogic.started && GameLogic.currentRun) {
+			var runCfg = CONFIG.runs[(GameLogic.currentRun || 1) - 1];
+			if (runCfg && runCfg.music) {
+				AudioManager.playMusic(runCfg.music);
+			}
+		} else if (this.currentScreen === null || this.currentScreen === 'mainMenu') {
+			AudioManager.playMusic('assets/music/music_main.ogg');
 		}
 		if (wasRunShop && typeof LevelSystem !== 'undefined' && LevelSystem.shopPending) {
 			LevelSystem.shopPending = false;

@@ -17,6 +17,11 @@ var GameLogic = {
       if (typeof DataLoader !== 'undefined') DataLoader.loadAll();
       Renderer.init();
       Input.init(Renderer.canvas);
+      AudioManager.init();
+      // 🆕 если SDK уже готов — подписаться (иначе AudioManager.init сам)
+      if (typeof ysdk !== 'undefined' && ysdk.on) {
+        // AudioManager.init уже подписался (если ysdk был)
+      }
       Camera.init();
       NpcManager.init();
       MagicSystem.init();
@@ -199,6 +204,13 @@ var GameLogic = {
       var alive = true;
       if (this._resumeAt > 0 && now < this._resumeAt) alive = false;
       else if (this._resumeAt > 0 && now >= this._resumeAt) this._resumeAt = 0;
+
+      if (AudioManager._sdkPaused) {
+        // 🆕 SDK-пауза (реклама, сворачивание) — не обновлять геймплей
+        Renderer.draw(this.player, NpcManager.getActive(), DropSystem.items, dt);
+        requestAnimationFrame(this.loop.bind(this));
+        return;
+      }
 
       if (this.isRunning && !this.isDead && this.started && alive) {
         this.player.update(dt, Input);

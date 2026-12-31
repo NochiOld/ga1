@@ -6,7 +6,7 @@ var UIScreens = {
     if (typeof Renderer !== 'undefined' && Renderer.clear) Renderer.clear();
     this.closeAll('start');
     this.currentScreen = 'splash';
-    AudioManager.playMusic('assets/sound/music_main.ogg');
+    AudioManager.playMusic('assets/music/music_main.ogg');
     // 🆕 Заставка: кнопка «Войти»
     var panel = document.createElement('div');
     panel.className = 'ui-panel splash-panel';
@@ -34,7 +34,7 @@ var UIScreens = {
     if (typeof Renderer !== 'undefined' && Renderer.clear) Renderer.clear();
     this.closeAll('start');
     this.currentScreen = 'mainMenu';
-    AudioManager.playMusic('assets/sound/music_main.ogg');
+    AudioManager.playMusic('assets/music/music_main.ogg');
     var self = this;
     var panel = document.createElement('div');
     panel.className = 'ui-panel';
@@ -100,6 +100,10 @@ var UIScreens = {
 
     var render = function () {
       var cfg = CONFIG.runs[current];
+      // 🆕 музыка выбранного биома
+      if (cfg && cfg.music) {
+        AudioManager.playMusic(cfg.music);
+      }
       preview.style.background = 'linear-gradient(135deg, #1a2a4a, #3a4a90)';
       preview.style.backgroundImage = '';
       preview.innerHTML = '<div class="run-name">' + Lang.t(cfg.biome) + '</div>';
@@ -149,6 +153,11 @@ var UIScreens = {
     GameLogic.resetRun();
     this.closeAll('start');
     this.currentScreen = 'magicSelect';
+    // 🆕 музыка биома при выборе магии
+    var runCfg = CONFIG.runs[(runId || 1) - 1];
+    if (runCfg && runCfg.music) {
+      AudioManager.playMusic(runCfg.music);
+    }
     var panel = document.createElement('div');
     panel.className = 'ui-panel';
     var save = SaveSystem.load();
