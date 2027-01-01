@@ -78,7 +78,6 @@ var UIScreens = {
         label: '← ' + Lang.t('menu'),
         onClick: function () { UI.openMainMenu(); }
       },
-      title: Lang.t('run_select_title')
     });
     panel.appendChild(topBar);
 
@@ -97,10 +96,9 @@ var UIScreens = {
     var preview = panel.querySelector('#run-preview');
     var prevBtn = panel.querySelector('#run-prev');
     var nextBtn = panel.querySelector('#run-next');
-
     var render = function () {
       var cfg = CONFIG.runs[current];
-      // 🆕 музыка выбранного биома
+      // 🆕 музыка биома при выборе
       if (cfg && cfg.music) {
         AudioManager.playMusic(cfg.music);
       }
@@ -144,6 +142,7 @@ var UIScreens = {
     h += '<div id="pre-run-shop-content"></div>';
     panel.innerHTML = h;
     this.container.appendChild(panel);
+    if (this._makeDraggable) this._makeDraggable(panel, panel);
     this._renderShop(panel.querySelector('#pre-run-shop-content'));
   },
 
@@ -171,6 +170,7 @@ var UIScreens = {
     h += '<div class="choice-grid" id="start-grid"></div>';
     panel.innerHTML = h;
     this.container.appendChild(panel);
+    if (this._makeDraggable) this._makeDraggable(panel, panel);
 
     var pool = [];
     for (var k in CONFIG.magics) {
@@ -264,6 +264,7 @@ var UIScreens = {
     h += '<div class="button-row"><button class="ui-btn" id="library-back">' + Lang.t('lib_back') + '</button></div>';
     panel.innerHTML = h;
     this.container.appendChild(panel);
+    if (this._makeDraggable) this._makeDraggable(panel, panel);
 
     var self = this;
     var content = panel.querySelector('#library-content');
@@ -292,6 +293,7 @@ var UIScreens = {
     var panel = document.createElement('div');
     panel.className = 'ui-panel';
     this.container.appendChild(panel);
+    if (this._makeDraggable) this._makeDraggable(panel, panel);
     var self = this;
     var closeBtn = this._makeButton('btn_close', function () {
       self.closeScreen();

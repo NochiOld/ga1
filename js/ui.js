@@ -211,11 +211,11 @@ var UI = {
 			this._openPauseScreen();
 		} else {
 			this._closePauseScreen();
-			// 🆕 вернуть музыку биома при resume
+			// 🆕 вернуть музыку биома при resume (с позиции паузы)
 			if (GameLogic.started && GameLogic.currentRun) {
 				var runCfg = CONFIG.runs[(GameLogic.currentRun || 1) - 1];
 				if (runCfg && runCfg.music) {
-					AudioManager.playMusic(runCfg.music);
+					AudioManager.playMusic(runCfg.music, AudioManager._musicOffset);
 				}
 			}
 			GameLogic._resumeAt = performance.now() + 1500;
@@ -438,14 +438,12 @@ var UI = {
 			document.body.classList.remove('paused');
 			document.body.classList.add('ingame');
 		}
-		// 🆕 вернуть музыку (биом / меню) после закрытия настроек
+		// 🆕 вернуть музыку биома (если забег)
 		if (GameLogic.started && GameLogic.currentRun) {
 			var runCfg = CONFIG.runs[(GameLogic.currentRun || 1) - 1];
 			if (runCfg && runCfg.music) {
 				AudioManager.playMusic(runCfg.music);
 			}
-		} else if (this.currentScreen === null || this.currentScreen === 'mainMenu') {
-			AudioManager.playMusic('assets/music/music_main.ogg');
 		}
 		if (wasRunShop && typeof LevelSystem !== 'undefined' && LevelSystem.shopPending) {
 			LevelSystem.shopPending = false;
@@ -456,6 +454,14 @@ var UI = {
 				GameLogic.isRunning = true;
 			}
 		}
+	},
+
+	// 🆕 приглушение при оверлеях забега
+	_duckOverlay: function () {
+		if (typeof AudioManager !== 'undefined') AudioManager.setDuck(0.2, 0.2);
+	},
+	_unduckOverlay: function () {
+		if (typeof AudioManager !== 'undefined') AudioManager.clearDuck();
 	},
 
 	// 🐛 #2: слоты магий — исправленное обновление КД

@@ -123,6 +123,7 @@ var GameLogic = {
   },
 
   startLevel: function (magicId) {
+    this._keepLastFrame = false;
     UI.closeAll('run');
     this.resetRunState();
     // 🆕 музыка биома
@@ -266,7 +267,7 @@ var GameLogic = {
         UI.update(this.player);
         if (typeof DebugPanel !== 'undefined' && DebugPanel.open && DebugPanel._refresh) DebugPanel._refresh();
       }
-      if (this.started) {
+      if (this.started || this._keepLastFrame) {
         Renderer.draw(this.player, NpcManager.getActive(), DropSystem.items, dt);
       } else {
         Renderer.clear();
@@ -283,6 +284,7 @@ var GameLogic = {
   },
 
   resetRun: function () {
+    this._keepLastFrame = false;
     this.resetRunState();
     this.started = false;
     this.isRunning = false;
@@ -292,6 +294,7 @@ var GameLogic = {
   },
 
   gameOver: function (won) {
+    if (typeof AudioManager !== 'undefined') AudioManager.stopMusic();
     // 1. сохранить итоги ДО сброса
     var summary = {
       kills: this.player ? this.player.kills : 0,
@@ -341,6 +344,8 @@ var GameLogic = {
     UpgradeSystem.clearRunLevels();
     // 6. сбросить всё
     this.resetRun();
+    // 🆕 ПОСЛЕ resetRun (иначе resetRun сбросит флаг) — оставить последний кадр
+    this._keepLastFrame = true;
 
     // 7. показать панель проигрыша с сохранёнными данными
     UI._openPauseScreen('gameover', summary);

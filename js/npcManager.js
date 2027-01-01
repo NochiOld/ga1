@@ -92,6 +92,51 @@ var NpcManager = {
     }
   },
 
+  _mobScaleCache: null,
+  _mobScaleCacheKey: '',
+
+  // 🆕 пересчёт масштаба мобов от площади экрана (260 = 50%)
+  _ensureMobScale: function () {
+    var w = CONFIG.view.width;
+    var h = CONFIG.view.height;
+    var key = w + 'x' + h;
+    if (this._mobScaleCache && this._mobScaleCacheKey === key) return this._mobScaleCache;
+
+    var area = w * h;
+    var targetArea = area * 0.5;
+    var count = 260;
+    var smallArea = targetArea / count;
+    var smallRadius = Math.sqrt(smallArea / Math.PI);
+
+    var minR = Infinity;
+    for (var k in CONFIG.enemies) {
+      var e = CONFIG.enemies[k];
+      if (e.elite || e.boss) continue;
+      if (e.radius < minR) minR = e.radius;
+    }
+    if (!isFinite(minR) || minR <= 0) minR = 14;
+
+    var scaleFactor = smallRadius / minR;
+
+    var cache = {
+      smallRadius: smallRadius,
+      scaleFactor: scaleFactor,
+      minR: minR
+    };
+    this._mobScaleCache = cache;
+    this._mobScaleCacheKey = key;
+    return cache;
+  },
+
+  // 🆕 множитель по типу (обычный 1, элита 1.5, босс 2.0)
+  _mobMul: function (type) {
+    var e = CONFIG.enemies[type];
+    if (!e) return 1;
+    if (e.boss) return 2.0;
+    if (e.elite) return 1.5;
+    return 1;
+  },
+
   _randSpawnPos: function (player) {
     if (this.bossMode && typeof BossFight !== 'undefined' && BossFight.active && BossFight.arena) {
       var ar = BossFight.arena;
@@ -99,22 +144,39 @@ var NpcManager = {
       var rad0 = ar.radius * 0.85;
       return { x: ar.x + Math.cos(ang0) * rad0, y: ar.y + Math.sin(ang0) * rad0 };
     }
-    var minSide = Math.min(CONFIG.view.width, CONFIG.view.height);
-    var maxSide = Math.max(CONFIG.view.width, CONFIG.view.height);
-    var startMin = minSide * 0.5;
-    var endMin = minSide * 1.1;
-    var endMax = maxSide * 1.1;
-    var t = Math.min(1, (this.level || 0) / 10);
-    var minR = startMin + (endMin - startMin) * t;
-    var maxR = endMax;
-    var d = minR + Math.random() * (maxR - minR);
-    // ⚖️ равномерное распределение по дуге (равные угловые интервалы)
+
+    // 🆕 физический видимый мир (с учётом scale * userScale)
+    var s = 1;
+    if (typeof Renderer !== 'undefined') {
+      s = (Renderer.scale || 1) * (Renderer.userScale || 1);
+    }
+    var viewW = (Renderer.canvas ? Renderer.canvas.width : CONFIG.view.width) / s;
+    var viewH = (Renderer.canvas ? Renderer.canvas.height : CONFIG.view.height) / s;
+    var rx = (viewW / 2) * 1.05;   // 🆕 +5% за край экрана
+    var ry = (viewH / 2) * 1.05;
+    var minK = 0.25;               // не ближе, чем эллипс (viewW+viewH)/4?
+    var maxK = 1.0;
+    // 🆕 минимум — не ближе, чем эллипс (высота+ширина)/4
+    var minR = (viewW + viewH) / 4;   // для minK
+    var u = Math.random();
+    var k = minK + (maxK - minK) * Math.sqrt(u);   // дальше — чаще
+
     if (this._spawnAngleIndex === undefined) this._spawnAngleIndex = 0;
     var totalPoints = 16;
     var angleStep = (Math.PI * 2) / totalPoints;
     var angle = (this._spawnAngleIndex % totalPoints) * angleStep + (Math.random() - 0.5) * (angleStep * 0.3);
     this._spawnAngleIndex++;
-    return { x: player.x + Math.cos(angle) * d, y: player.y + Math.sin(angle) * d };
+
+    var x = player.x + Math.cos(angle) * rx * k;
+    var y = player.y + Math.sin(angle) * ry * k;
+    // 🆕 не ближе, чем minR
+    var d = Math.hypot(x - player.x, y - player.y);
+    if (d < minR) {
+      var a2 = Math.atan2(y - player.y, x - player.x);
+      x = player.x + Math.cos(a2) * minR;
+      y = player.y + Math.sin(a2) * minR;
+    }
+    return { x: x, y: y };
   },
 
   _findSlot: function () {
@@ -124,7 +186,13 @@ var NpcManager = {
   spawnAt: function (type, x, y, opts) {
     opts = opts || {};
     var slot = Pool.acquire('npc');
-    if (!slot) return null;
+    if (!slot && !opts.force) return null;
+    if (!slot && opts.force) {
+      slot = new NPC();
+      slot._slot = -1;
+      var pool = Pool._pools.npc;
+      if (pool) pool.active.push(slot);
+    }
     var sc = this._scale(opts.difficulty !== undefined ? opts.difficulty : (LevelSystem.difficulty || 0));
 
     // 🆕 модификатор (enemyMods)
@@ -139,7 +207,16 @@ var NpcManager = {
     // 🆕 _immortal ДО spawn(), чтобы NPC.spawn увидел флаг и выставил hp=1e9
     slot._immortal = !!(mod && mod.flags && mod.flags.indexOf('idle') !== -1);
     slot.spawn(type, x, y, hpMul, dmgMul, spdMul);
-    // 🆕 sizeMul — множитель размера (для крика плакальщицы и др.)
+
+    // 🆕 1) базовый масштаб моба от площади экрана + тип (обычный/элита/босс)
+    var eCfg = CONFIG.enemies[type];
+    if (eCfg) {
+      var sc2 = this._ensureMobScale();
+      var mul = this._mobMul(type);
+      slot.radius = Math.max(1, eCfg.radius * sc2.scaleFactor * mul);
+    }
+
+    // 🆕 2) sizeMul — множитель размера (для крика плакальщицы и др.) поверх базового
     if (opts.sizeMul && opts.sizeMul !== 1) {
       slot._scale = (slot._scale || 1) * opts.sizeMul;
       slot.radius *= opts.sizeMul;
@@ -190,8 +267,18 @@ var NpcManager = {
   spawnBosses: function (player, count) {
     count = count || 1;
     var spawned = 0;
+    var pool = Pool._pools.npc;
     for (var b = 0; b < count; b++) {
-      var slot = this._findSlot();
+      var slot = Pool.acquire('npc');
+      if (!slot) {
+        // 🆕 пул полон — создаём NPC вне пула (босс 100%, не зависит от hardCap)
+        slot = new NPC();
+        slot._slot = -1 - b;
+        slot.state = 'alive';
+        slot.isActive = true;
+        if (pool) pool.active.push(slot);
+        slot._extra = true;   // 🆕 пометка, чтобы release не ломал пул
+      }
       if (!slot) break;
       var bx, by;
       if (typeof BossFight !== 'undefined' && BossFight.active && BossFight.arena) {
@@ -205,8 +292,8 @@ var NpcManager = {
         bx = player.x + Math.cos(a) * d;
         by = player.y + Math.sin(a) * d;
       }
-      if (!isFinite(bx) || !isFinite(by)) continue;
-      this.spawnAt('boss', bx, by, { hpMul: 3, dmgMul: 2, ai: 'chase' });
+      if (!isFinite(by)) continue;
+      this.spawnAt('boss', bx, by, { hpMul: 3, dmgMul: 2, ai: 'chase', force: true });
       spawned++;
     }
     this.bossSpawned = true;

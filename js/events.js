@@ -592,6 +592,7 @@ var Events = {
         ev.preTimer -= dt;
         if (ev.preTimer <= 0) {
           ev.preTimer = 0;
+          if (def.sound && typeof AudioManager !== 'undefined') AudioManager.play(def.sound);
           if (def.onStart) def.onStart(ev, GameLogic.player);
         }
         continue;
@@ -636,7 +637,6 @@ var Events = {
     }
     if (!picked) picked = ids[0];
     var d = this.registry[picked];
-    if (d.sound && typeof AudioManager !== 'undefined') AudioManager.play(d.sound);
     this.actives.push({
       id: picked,
       timer: (d.duration || 15) + (d.startDelay !== undefined ? d.startDelay : 3),

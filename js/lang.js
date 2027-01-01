@@ -67,6 +67,7 @@ var Lang = {
       pause_empty: 'пусто',
       // ---- Settings ----
       settings: '⚙ Настройки',
+      back: '← Назад',
       settings_lang_title: 'Язык / Language',
       settings_scale: 'Масштаб UI',
       settings_reset: 'Сбросить',
@@ -77,6 +78,9 @@ var Lang = {
       set_dmg: '📊 Нанесённый урон',
       set_crit: '🎯 Криты',
       levelup_new: 'НОВОЕ',
+      confirm_exit: 'Вы уверены, что хотите выйти?',
+      confirm_yes: 'Да',
+      confirm_no: 'Нет',
       lang_ru: '🇷🇺 Русский',
       lang_en: '🇬🇧 English',
       // ---- HUD ----
@@ -133,6 +137,10 @@ var Lang = {
       event_fast: '💨 Быстрые',
       event_summoner: '🔮 Призыватели',
       event_swarm: '🦗 Саранча',
+      event_carousel: '🌀 Карусель',
+      event_marker: '🎯 Меченый',
+      event_invisible_zone: '👻 Невидимая зона',
+      event_adaptive_elite: '🧠 Адаптивная элита',
       // ---- Toasts (gameplay) ----
       toast_carousel_start: '🌀 КАРУСЕЛЬ: разорви кольцо!',
       toast_carousel_end: '🌀 Карусель распалась',
@@ -356,6 +364,7 @@ var Lang = {
       pause_empty: 'empty',
       // ---- Settings ----
       settings: '⚙ Settings',
+      back: '← Back',
       settings_lang_title: 'Language / Язык',
       settings_scale: 'UI Scale',
       settings_reset: 'Reset',
@@ -366,6 +375,9 @@ var Lang = {
       set_dmg: '📊 Damage Dealt',
       set_crit: '🎯 Crits',
       levelup_new: 'NEW',
+      confirm_exit: 'Are you sure you want to exit?',
+      confirm_yes: 'Yes',
+      confirm_no: 'No',
       lang_ru: '🇷🇺 Русский',
       lang_en: '🇬🇧 English',
       // ---- HUD ----
@@ -422,6 +434,10 @@ var Lang = {
       event_fast: '💨 Fast',
       event_summoner: '🔮 Summoners',
       event_swarm: '🦗 Swarm',
+      event_carousel: '🌀 Carousel',
+      event_marker: '🎯 Marker',
+      event_invisible_zone: '👻 Invisible Zone',
+      event_adaptive_elite: '🧠 Adaptive Elite',
       // ---- Toasts (gameplay) ----
       toast_carousel_start: '🌀 CAROUSEL: break the ring!',
       toast_carousel_end: '🌀 Carousel broke',

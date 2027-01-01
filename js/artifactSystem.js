@@ -8,6 +8,7 @@ var ArtifactSystem = {
   init: function () {
     this.owned = [];
     this.statCache = {};
+    this.behaviorMods = {};   // 🆕 чтобы pause.js не падал
   },
 
   rollArtifact: function () {

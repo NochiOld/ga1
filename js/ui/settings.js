@@ -8,7 +8,7 @@ var UISettings = {
 
   _renderSettings: function (panel) {
     // 🆕 настройки — без музыки
-    AudioManager.stopMusic();
+    AudioManager.pauseMusic();
     this.currentScreen = 'settings';
     var save = SaveSystem.load();
     var content = document.createElement('div');
@@ -18,7 +18,7 @@ var UISettings = {
     var topBar = this._buildTopBar({
       back: {
         id: 'settings-back',
-        label: '← ' + Lang.t('menu'),
+        label: Lang.t('back'),
         onClick: function () {
           UI.closeScreen();
           if (GameLogic.started) {
@@ -31,8 +31,7 @@ var UISettings = {
             UI.openMainMenu();
           }
         }
-      },
-      title: Lang.t('settings')
+      }
     });
     panel.appendChild(topBar);
 
@@ -48,28 +47,52 @@ var UISettings = {
 
     // ---- 3. Контент настроек ----
     var h = '';
-    h += '<div style="text-align:center;color:#ffd700;margin:16px 0">💰 ' + (save.totalCoins || 0) + '</div>';
-    h += '<div style="text-align:center;color:#8ab0ff;margin-bottom:16px">🏆 ' + (save.maxMinute || 0) + ' ' + Lang.t('unit_min') + '</div>';
-
-    // Язык
-    h += '<p style="text-align:center;margin:20px 0;font-size:14px">' + Lang.t('settings_lang_title') + '</p>';
-    h += '<div style="text-align:center">';
-    h += '<button class="ui-btn" id="lang-ru">' + Lang.t('lang_ru') + '</button>';
-    h += '<button class="ui-btn" id="lang-en">' + Lang.t('lang_en') + '</button>';
+    h += '<div style="display:flex;justify-content:space-between;max-width:420px;margin:16px auto;">';
+    h += '<div style="color:#ffd700;">💰 ' + (save.totalCoins || 0) + '</div>';
+    h += '<div style="color:#8ab0ff;">🏆 ' + (save.maxMinute || 0) + ' ' + Lang.t('unit_min') + '</div>';
     h += '</div>';
 
-    // Масштабы
-    h += '<div style="text-align:center;margin:20px 0">';
-    h += '<label>' + Lang.t('settings_camera_scale') + ': <input type="range" id="camera-slider" min="70" max="180" step="10" value="' + Math.round((Renderer.userScale || 1) * 100) + '" style="width:150px"> <span id="camera-val">' + Math.round((Renderer.userScale || 1) * 100) + '%</span></label><br>';
-    h += '<label>' + Lang.t('settings_ui_scale') + ': <input type="range" id="ui-slider" min="70" max="180" step="10" value="' + Math.round((window._uiScale || 1) * 100) + '" style="width:150px"> <span id="ui-val">' + Math.round((window._uiScale || 1) * 100) + '%</span></label>';
-    h += '</div>';
+   // 🆕 Язык — кнопка с выпадающим меню
+   var langs = Object.keys(Lang.strings || {});   // ['ru','en', ...]
+   var langLabels = { ru: Lang.t('lang_ru'), en: Lang.t('lang_en') };
+   h += '<div style="text-align:center;margin:20px 0;position:relative;">';
+   h += '<button class="ui-btn" id="lang-btn">🌐 ' + (Lang.current || 'ru').toUpperCase() + ' ▾</button>';
+   h += '<div id="lang-menu" style="display:none;position:absolute;left:50%;transform:translateX(-50%);top:100%;margin-top:6px;background:#161e40;border:1px solid #3a4a90;border-radius:8px;padding:6px;z-index:100;min-width:140px;box-shadow:0 4px 16px rgba(0,0,0,0.5);">';
+   for (var li = 0; li < langs.length; li++) {
+     var lc = langs[li];
+     var lbl = langLabels[lc] || lc.toUpperCase();
+     h += '<button class="ui-btn" data-lang="' + lc + '" style="display:block;width:100%;margin:2px 0;text-align:left;">' + lbl + '</button>';
+   }
+   h += '</div>';
+   h += '</div>';
 
-    // 🆕 Громкость музыки и эффектов
+    h += '<div style="max-width:420px;margin:20px auto;display:flex;flex-direction:column;gap:10px;">';
+    // Масштаб поля
+    h += '<div style="display:flex;align-items:center;gap:10px;">';
+    h += '<span style="flex:0 0 180px;text-align:left;">' + Lang.t('settings_camera_scale') + '</span>';
+    h += '<input type="range" id="camera-slider" min="70" max="180" step="10" value="' + Math.round((Renderer.userScale || 1) * 100) + '" style="flex:1;min-width:80px;">';
+    h += '<span id="camera-val" style="flex:0 0 48px;text-align:right;">' + Math.round((Renderer.userScale || 1) * 100) + '%</span>';
+    h += '</div>';
+    // Масштаб UI
+    h += '<div style="display:flex;align-items:center;gap:10px;">';
+    h += '<span style="flex:0 0 180px;text-align:left;">' + Lang.t('settings_ui_scale') + '</span>';
+    h += '<input type="range" id="ui-slider" min="50" max="150" step="10" value="' + Math.round((window._uiScale || 1) * 100) + '" style="flex:1;min-width:80px;">';
+    h += '<span id="ui-val" style="flex:0 0 48px;text-align:right;">' + Math.round((window._uiScale || 1) * 100) + '%</span>';
+    h += '</div>';
+    // Музыка
     var mv = Math.round((AudioManager.musicVolume || 0.5) * 100);
     var sv = Math.round((AudioManager.sfxVolume || 0.7) * 100);
-    h += '<div style="text-align:center;margin:20px 0">';
-    h += '<label>' + Lang.t('settings_music_volume') + ': <input type="range" id="music-slider" min="0" max="100" step="5" value="' + mv + '" style="width:150px"> <span id="music-val">' + mv + '%</span></label><br>';
-    h += '<label>' + Lang.t('settings_sfx_volume') + ': <input type="range" id="sfx-slider" min="0" max="100" step="5" value="' + sv + '" style="width:150px"> <span id="sfx-val">' + sv + '%</span></label>';
+    h += '<div style="display:flex;align-items:center;gap:10px;">';
+    h += '<span style="flex:0 0 180px;text-align:left;">' + Lang.t('settings_music_volume') + '</span>';
+    h += '<input type="range" id="music-slider" min="0" max="100" step="5" value="' + mv + '" style="flex:1;min-width:80px;">';
+    h += '<span id="music-val" style="flex:0 0 48px;text-align:right;">' + mv + '%</span>';
+    h += '</div>';
+    // Эффекты
+    h += '<div style="display:flex;align-items:center;gap:10px;">';
+    h += '<span style="flex:0 0 180px;text-align:left;">' + Lang.t('settings_sfx_volume') + '</span>';
+    h += '<input type="range" id="sfx-slider" min="0" max="100" step="5" value="' + sv + '" style="flex:1;min-width:80px;">';
+    h += '<span id="sfx-val" style="flex:0 0 48px;text-align:right;">' + sv + '%</span>';
+    h += '</div>';
     h += '</div>';
 
     // Кнопки Урон/Криты
@@ -81,7 +104,37 @@ var UISettings = {
     content.innerHTML = h;
     panel.appendChild(content);
 
-    // ---- 4. Язык ----
+    var langBtn = content.querySelector('#lang-btn');
+    var langMenu = content.querySelector('#lang-menu');
+    if (langBtn && langMenu) {
+      langBtn.onclick = function (e) {
+        e.stopPropagation();
+        langMenu.style.display = (langMenu.style.display === 'block') ? 'none' : 'block';
+      };
+      // клик по пункту
+      var langItems = langMenu.querySelectorAll('[data-lang]');
+      for (var li2 = 0; li2 < langItems.length; li2++) {
+        (function (btn) {
+          btn.onclick = function (e) {
+            e.stopPropagation();
+            var lc = btn.dataset.lang;
+            Lang.set(lc);
+            WikiData.setLanguage(lc);
+            self.toast(Lang.t(lc === 'ru' ? 'toast_lang_ru' : 'toast_lang_en'));
+            self.openScreen('settings');
+          };
+        })(langItems[li2]);
+      }
+      // клик вне — закрыть
+      document.addEventListener('click', function closeMenu(e) {
+        if (!langMenu.contains(e.target) && e.target !== langBtn) {
+          langMenu.style.display = 'none';
+          document.removeEventListener('click', closeMenu);
+        }
+      });
+    }
+
+ /*   // ---- 4. Язык ----
     content.querySelector('#lang-ru').onclick = function () {
       Lang.set('ru');
       WikiData.setLanguage('ru');
@@ -93,7 +146,7 @@ var UISettings = {
       WikiData.setLanguage('en');
       self.toast(Lang.t('toast_lang_en'));
       self.openScreen('settings');
-    };
+    };  */
 
     // ---- 5. Масштаб поля + скрытие/показ overlay ----
     var camSlider = content.querySelector('#camera-slider');
@@ -131,14 +184,19 @@ var UISettings = {
     var uiSlider = content.querySelector('#ui-slider');
     var uiVal = content.querySelector('#ui-val');
     if (uiSlider) {
+      uiSlider.oninput = function () {
+        if (uiVal) uiVal.textContent = this.value + '%';
+      };
       uiSlider.onchange = function () {
-        uiVal.textContent = this.value + '%';
+        if (uiVal) uiVal.textContent = this.value + '%';
         var s = this.value / 100;
         window._uiScale = s;
         document.documentElement.style.setProperty('--ui-scale', s);
-        var save2 = SaveSystem.load();
-        save2.uiScale = s;
-        localStorage.setItem(SaveSystem.KEY, JSON.stringify(save2));
+        if (typeof SaveSystem !== 'undefined') {
+          SaveSystem.saveCheckpoint('settings', { uiScale: s });
+        }
+        // 🆕 перерисовать экран настроек, чтобы увидеть результат
+        self.openScreen('settings');
       };
     }
     var maxUI = Math.min(1.8, window.innerWidth / 1280, window.innerHeight / 720);

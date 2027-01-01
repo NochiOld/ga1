@@ -11,13 +11,47 @@ var UIPause = {
     document.body.classList.remove('gameover');
     var ov = document.getElementById('settings-overlay');
     if (ov) ov.classList.remove('open');
+    // 🆕 снять приглушение
+    UI._unduckOverlay();
+  },
+
+  _confirmExit: function () {
+    var self = this;
+    var old = document.getElementById('confirm-exit-modal');
+    if (old) old.remove();
+    var overlay = document.createElement('div');
+    overlay.id = 'confirm-exit-modal';
+    overlay.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:10000;background:rgba(0,0,0,0.55);';
+    var card = document.createElement('div');
+    card.style.cssText = 'background:#161e40;border:2px solid #3a4a90;border-radius:12px;padding:24px 28px;min-width:320px;max-width:90vw;text-align:center;color:#fff;box-shadow:0 0 24px rgba(122,154,255,0.4);';
+    card.innerHTML =
+      '<div style="font-size:16px;margin-bottom:18px;">' + Lang.t('confirm_exit') + '</div>' +
+      '<div style="display:flex;gap:12px;justify-content:center;">' +
+        '<button class="ui-btn primary" id="confirm-exit-yes">' + Lang.t('confirm_yes') + '</button>' +
+        '<button class="ui-btn" id="confirm-exit-no">' + Lang.t('confirm_no') + '</button>' +
+      '</div>';
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+    var close = function () { overlay.remove(); };
+    overlay.querySelector('#confirm-exit-yes').onclick = function () {
+      close();
+      self._closePauseScreen();
+      GameLogic.gameOver(false);
+    };
+    overlay.querySelector('#confirm-exit-no').onclick = close;
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay) close();
+    });
   },
 
   _openPauseScreen: function (mode, summary) {
     this._closePauseScreen();
-    // 🆕 пауза / проигрыш — без музыки
-    AudioManager.stopMusic();
     var isGameOver = (mode === 'gameover');
+    if (isGameOver) {
+      AudioManager.stopMusic();
+    } else {
+      UI._duckOverlay();
+    }
     if (isGameOver) {
       document.body.classList.remove('paused');
       document.body.classList.add('gameover');
@@ -150,10 +184,7 @@ var UIPause = {
             return;
           }
           if (tab === 'surrender') {
-            if (confirm(Lang.t('confirm_surrender'))) {
-              self._closePauseScreen();
-              GameLogic.gameOver(false);
-            }
+            self._confirmExit();
             return;
           }
           for (var q = 0; q < btns.length; q++) btns[q].classList.remove('active');
@@ -209,7 +240,7 @@ var UIPause = {
         if (!cfg) continue;
         var school = cfg.school || 'none';
         var schoolColor = CONFIG.schools && CONFIG.schools[school] ? CONFIG.schools[school].color : '#888';
-        var mod = ArtifactSystem.behaviorMods[id];
+        var mod = (ArtifactSystem && ArtifactSystem.behaviorMods) ? ArtifactSystem.behaviorMods[id] : null;
         var displayName = mod && mod.sourceArtifact
           ? Lang.t('artifacts', mod.sourceArtifact)
           : Lang.t('magics', id);

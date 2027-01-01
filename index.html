@@ -3,6 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
+  <link rel="icon" href="data:,">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Magic Survival: Legacy</title>
   <style>
@@ -19,13 +20,13 @@
     }
 
     body {
-    user-select:none;
-    -webkit-user-select:none;
-    -webkit-tap-highlight-color:transparent;
-    touch-action:manipulation;
-    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background:#000;
-  }
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #000;
+    }
 
     #game-canvas {
       display: block;
@@ -40,12 +41,25 @@
       font-display: swap;
     }
 
-    .emoji, .spell-icon, .skill-emoji, .spell-slot .icon, .res-line span:first-child,
-  .choice-card .icon, .pause-item, .library-content, .ui-panel,
-  .ui-btn, .menu-btn, .pause-btn, .debug-button, #debug-panel,
-  .upg-card, .lib-tab, .tab-content {
-    font-family:sans-serif, 'NotoEmoji', 'Segoe UI Emoji', 'Apple Color Emoji';
-  }
+    .emoji,
+    .spell-icon,
+    .skill-emoji,
+    .spell-slot .icon,
+    .res-line span:first-child,
+    .choice-card .icon,
+    .pause-item,
+    .library-content,
+    .ui-panel,
+    .ui-btn,
+    .menu-btn,
+    .pause-btn,
+    .debug-button,
+    #debug-panel,
+    .upg-card,
+    .lib-tab,
+    .tab-content {
+      font-family: sans-serif, 'NotoEmoji', 'Segoe UI Emoji', 'Apple Color Emoji';
+    }
 
     /* ============================================================
    КОРНЕВЫЕ ПЕРЕМЕННЫЕ
@@ -879,6 +893,10 @@
     body:not(.ingame) .resonance-bar,
     body:not(.ingame) .top-right,
     body:not(.ingame) .fps-counter,
+    body:not(.ingame) .hp-bar,
+    body:not(.ingame) .xp-bar,
+    body:not(.ingame) .hud-text,
+    body:not(.ingame) .hud-text2,
     body.paused .skill-icons,
     body.paused .bottom-bar,
     body.paused .resonance-bar,
@@ -899,8 +917,10 @@
 
     body.paused #joystick-click,
     body.paused .pause-slot,
+    body.paused .settings-slot,
     body.gameover #joystick-click,
-    body.gameover .pause-slot {
+    body.gameover .pause-slot,
+    body.gameover .settings-slot {
       display: none;
     }
 
@@ -910,7 +930,9 @@
     .ui-panel {
       position: absolute;
       inset: 0;
-      background: rgba(3, 3, 12, 0.96);
+      background: #03030c;
+      width: 100vw;
+      height: 100vh;
       pointer-events: auto;
       padding: 20px;
       box-sizing: border-box;
@@ -1067,8 +1089,8 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(0, 0, 0, 0.85);
-      backdrop-filter: blur(2px);
+      background: transparent;
+      backdrop-filter: none;
       z-index: 9999;
       display: flex;
       flex-direction: column;
@@ -1097,6 +1119,8 @@
       color: #ff6060;
       text-shadow: 0 0 12px #8a2020;
     }
+
+    .pause-screen.gameover-mode { background: transparent; }
 
     .pause-header {
       font-size: 32px;

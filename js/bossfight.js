@@ -23,10 +23,13 @@ var BossFight = {
   },
 
   start: function (elapsed, bossIndex) {
-    if (this.active) return;
+    if (!this.active) return;
     this.active = true;
-    // 🆕 музыка босса
-    AudioManager.playMusic('assets/music/boss.ogg');
+    // 🆕 музыка босса (биом на паузе)
+    if (typeof AudioManager !== 'undefined') {
+      AudioManager.pauseMusic();
+      AudioManager.playMusic('assets/music/boss.ogg');
+    }
     if (typeof LevelSystem !== 'undefined') LevelSystem.bossFightCount++;   // 🆕
     this.killsDone = 0;
     this.startElapsed = elapsed;
@@ -36,6 +39,8 @@ var BossFight = {
     var count = 1;
     if (bossIndex >= 1) count = 2;
     if (bossIndex >= 3) count = 3;
+    // 🆕 с 30-й минуты (6-й босс, bossIndex >= 5) — 4 босса
+    if (elapsed >= 1800) count = 4;
     this.bossCount = count;
     this.bossKillsNeeded = count;
 
@@ -74,13 +79,28 @@ var BossFight = {
     }
   },
 
-  // 🆕 таймаут боссфайта — если босс не убит за 180 сек — засчитать «ушёл»
   update: function (dt) {
     if (!this.active) return;
     this.elapsed = (this.elapsed || 0) + dt;
-    if (this.elapsed >= 180) {
-      this.bossKillsNeeded = 0;
-      if (this.killsDone >= this.killsNeeded) this.finish();
+    // 🆕 таймаут 180 убран. Проверка каждые 10 сек:
+    //    если полоска заполнена (killsDone >= killsNeeded), но боссы живы —
+    //    ждём ещё 10 сек и проверяем снова (пока не останется живых боссов)
+    this._checkTimer = (this._checkTimer || 0) + dt;
+    if (this._checkTimer >= 10) {
+      this._checkTimer = 0;
+      if (this.killsDone >= this.killsNeeded) {
+        // есть ли живые боссы?
+        var act = NpcManager.getActive();
+        var bossesAlive = 0;
+        for (var i = 0; i < act.length; i++) {
+          if (act[i].type === 'boss' && act[i].alive) bossesAlive++;
+        }
+        if (bossesAlive === 0) {
+          // боссов нет — завершить
+          this.finish();
+        }
+        // иначе — ждём ещё 10 сек (цикл)
+      }
     }
   },
 
@@ -107,12 +127,15 @@ var BossFight = {
 
   finish: function () {
     this.active = false;
-    // 🆕 вернуть музыку биома
-    var runCfg = CONFIG.runs[(GameLogic.currentRun || 1) - 1];
-    if (runCfg && runCfg.music) {
-      AudioManager.playMusic(runCfg.music);
-    } else {
-      AudioManager.stopMusic();
+    this.arena = null;
+    NpcManager.exitBossMode();
+    if (typeof AudioManager !== 'undefined') {
+      var runCfg = CONFIG.runs[(GameLogic.currentRun || 1) - 1];
+      if (runCfg && runCfg.music) {
+        AudioManager.playMusic(runCfg.music);
+      } else {
+        AudioManager.stopMusic();
+      }
     }
     this.arena = null;
     NpcManager.exitBossMode();
@@ -121,16 +144,6 @@ var BossFight = {
     var curRun = (GameLogic.currentRun || 1);
     var nextRun = curRun + 1;
     var maxRun = CONFIG.runs.length;
-    if (LevelSystem.bossFightCount >= CONFIG.bossFight.finalBossCount) {
-      UI.toast(Lang.t('toast_final_all_bosses'));
-      if (GameLogic.player) {
-        GameLogic.player.coins += 2000;
-        GameLogic.player.bossReward = (GameLogic.player.bossReward || 0) + 2000;
-      }
-      SaveSystem.saveCheckpoint('final_win', { totalCoins: SaveSystem.load().totalCoins + 2000 });
-      GameLogic.gameOver(true);
-      return;
-    }
 
     UI.toast(Lang.t('toast_boss_cleared'));
     if (GameLogic.player) {

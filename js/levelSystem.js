@@ -24,7 +24,12 @@ var LevelSystem = {
       return;
     }
     this.elapsed += dt;
-    this.difficulty = Math.floor(this.elapsed / 120);
+    // 🆕 сложность: каждые 2 мин +1; после 50 мин (3000 сек) — ×2
+    var base = Math.floor(this.elapsed / 120);
+    if (this.elapsed >= 3000) {
+      base = base * 2;   // 🆕 ×2 после 50 минут
+    }
+    this.difficulty = base;
     NpcManager.setLevel(this.difficulty);
     if (this.elapsed >= this.nextBossAt && !this.shopPending) {
       this.nextBossAt += CONFIG.bossFight.intervalSec;   // 🆕

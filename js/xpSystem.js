@@ -75,6 +75,13 @@ var XPSystem = {
       }, 50);
     } else {
       UI.closeAll('run');
+      // 🆕 resume музыки (с позиции паузы)
+      if (GameLogic.started && GameLogic.currentRun) {
+        var runCfg = CONFIG.runs[(GameLogic.currentRun || 1) - 1];
+        if (runCfg && runCfg.music) {
+          AudioManager.playMusic(runCfg.music, AudioManager._musicOffset);
+        }
+      }
       GameLogic.started = true;
     }
   },
@@ -83,6 +90,13 @@ var XPSystem = {
     this.pending = 0;
     UI.levelUpOpen = false;
     UI.closeAll('run');
+    // 🆕 resume музыки
+    if (GameLogic.started && GameLogic.currentRun) {
+      var runCfg = CONFIG.runs[(GameLogic.currentRun || 1) - 1];
+      if (runCfg && runCfg.music) {
+        AudioManager.playMusic(runCfg.music, AudioManager._musicOffset);
+      }
+    }
   },
 
   rollChoices: function () {
@@ -110,15 +124,15 @@ var XPSystem = {
 
     var unowned = [];
     for (var k in CONFIG.magics) {
-    if (MagicSystem.ownedMagics.indexOf(k) != -1) continue;
-    var mm = CONFIG.magics[k];
-    if (!mm) continue;
-    var tier = (mm.tier !== undefined ? mm.tier : 0);
-    if (tier === -1) continue;              // 🆕 -1 — не в пуле
-    if (this.level < tier) continue;        // 🆕 0/1 — с уровня 0/1 (level >= 0/1 — всегда)
-    var baseDmg = mm.damage || 1;
-    var weight = Math.max(0.1, 1 / Math.max(1, baseDmg / 20));
-    unowned.push({ id: k, weight: weight });
+      if (MagicSystem.ownedMagics.indexOf(k) != -1) continue;
+      var mm = CONFIG.magics[k];
+      if (!mm) continue;
+      var tier = (mm.tier !== undefined ? mm.tier : 0);
+      if (tier === -1) continue;              // 🆕 -1 — не в пуле
+      if (this.level < tier) continue;        // 🆕 0/1 — с уровня 0/1 (level >= 0/1 — всегда)
+      var baseDmg = mm.damage || 1;
+      var weight = Math.max(0.1, 1 / Math.max(1, baseDmg / 20));
+      unowned.push({ id: k, weight: weight });
     }
     if (unowned.length > 0 && choices.length < 3) {
       var totalW = 0;
