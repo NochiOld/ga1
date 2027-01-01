@@ -20,6 +20,8 @@ var UISettings = {
         id: 'settings-back',
         label: Lang.t('back'),
         onClick: function () {
+          if (restoreTimer) clearTimeout(restoreTimer);
+          if (overlayEl) overlayEl.classList.remove('open');
           UI.closeScreen();
           if (GameLogic.started) {
             GameLogic.isRunning = true;
@@ -52,19 +54,19 @@ var UISettings = {
     h += '<div style="color:#8ab0ff;">🏆 ' + (save.maxMinute || 0) + ' ' + Lang.t('unit_min') + '</div>';
     h += '</div>';
 
-   // 🆕 Язык — кнопка с выпадающим меню
-   var langs = Object.keys(Lang.strings || {});   // ['ru','en', ...]
-   var langLabels = { ru: Lang.t('lang_ru'), en: Lang.t('lang_en') };
-   h += '<div style="text-align:center;margin:20px 0;position:relative;">';
-   h += '<button class="ui-btn" id="lang-btn">🌐 ' + (Lang.current || 'ru').toUpperCase() + ' ▾</button>';
-   h += '<div id="lang-menu" style="display:none;position:absolute;left:50%;transform:translateX(-50%);top:100%;margin-top:6px;background:#161e40;border:1px solid #3a4a90;border-radius:8px;padding:6px;z-index:100;min-width:140px;box-shadow:0 4px 16px rgba(0,0,0,0.5);">';
-   for (var li = 0; li < langs.length; li++) {
-     var lc = langs[li];
-     var lbl = langLabels[lc] || lc.toUpperCase();
-     h += '<button class="ui-btn" data-lang="' + lc + '" style="display:block;width:100%;margin:2px 0;text-align:left;">' + lbl + '</button>';
-   }
-   h += '</div>';
-   h += '</div>';
+    // 🆕 Язык — кнопка с выпадающим меню
+    var langs = Object.keys(Lang.strings || {});   // ['ru','en', ...]
+    var langLabels = { ru: Lang.t('lang_ru'), en: Lang.t('lang_en') };
+    h += '<div style="text-align:center;margin:20px 0;position:relative;">';
+    h += '<button class="ui-btn" id="lang-btn">🌐 ' + (Lang.current || 'ru').toUpperCase() + ' ▾</button>';
+    h += '<div id="lang-menu" style="display:none;position:absolute;left:50%;transform:translateX(-50%);top:100%;margin-top:6px;background:#161e40;border:1px solid #3a4a90;border-radius:8px;padding:6px;z-index:100;min-width:140px;box-shadow:0 4px 16px rgba(0,0,0,0.5);">';
+    for (var li = 0; li < langs.length; li++) {
+      var lc = langs[li];
+      var lbl = langLabels[lc] || lc.toUpperCase();
+      h += '<button class="ui-btn" data-lang="' + lc + '" style="display:block;width:100%;margin:2px 0;text-align:left;">' + lbl + '</button>';
+    }
+    h += '</div>';
+    h += '</div>';
 
     h += '<div style="max-width:420px;margin:20px auto;display:flex;flex-direction:column;gap:10px;">';
     // Масштаб поля
@@ -134,31 +136,18 @@ var UISettings = {
       });
     }
 
- /*   // ---- 4. Язык ----
-    content.querySelector('#lang-ru').onclick = function () {
-      Lang.set('ru');
-      WikiData.setLanguage('ru');
-      self.toast(Lang.t('toast_lang_ru'));
-      self.openScreen('settings');
-    };
-    content.querySelector('#lang-en').onclick = function () {
-      Lang.set('en');
-      WikiData.setLanguage('en');
-      self.toast(Lang.t('toast_lang_en'));
-      self.openScreen('settings');
-    };  */
-
     // ---- 5. Масштаб поля + скрытие/показ overlay ----
     var camSlider = content.querySelector('#camera-slider');
     var camVal = content.querySelector('#camera-val');
     var restoreTimer = null;
-
     var hideOverlay = function () {
       if (overlayEl) overlayEl.classList.remove('open');
     };
     var restoreOverlay = function () {
       if (restoreTimer) clearTimeout(restoreTimer);
       restoreTimer = setTimeout(function () {
+        // 🆕 возвращать overlay только если экран настроек всё ещё открыт
+        if (UI.currentScreen !== 'settings') return;
         if (overlayEl) overlayEl.classList.add('open');
       }, 1000);
     };

@@ -412,30 +412,58 @@ var Events = {
       sound: 'assets/sound/event_invisible.ogg',
       maxDist: 1200,
       onStart: function (ev, player) {
-        ev.data.cx = player.x; ev.data.cy = player.y; ev.data.r = 150;
-        ev.data.spawned = 0;
-        ev.data.slow = Utils.rand(10, 30);   // 🆕 10–30%
+        ev.data.cx = player.x;
+        ev.data.cy = player.y;
+        ev.data.zones = [];   // 🆕 массив зон
+        // 🆕 сгенерировать 3–5 зон на расстоянии 200–700 друг от друга
+        var count = 3 + Math.floor(Math.random() * 3);   // 3..5
+        var placed = [];
+        var guard = 0;
+        while (placed.length < count && guard++ < 50) {
+          // 🆕 от начальной точки не дальше 3000
+          var ang = Math.random() * Math.PI * 2;
+          var dist = 200 + Math.random() * 2800;   // 200..3000
+          var zx = player.x + Math.cos(ang) * dist;
+          var zy = player.y + Math.sin(ang) * dist;
+          // 🆕 не ближе 200 к уже размещённым
+          var ok = true;
+          for (var i = 0; i < placed.length; i++) {
+            var d = Utils.dist(zx, zy, placed[i].x, placed[i].y);
+            if (d < 200) { ok = false; break; }
+          }
+          if (!ok) continue;
+          var zr = 150;   // радиус зоны
+          placed.push({ x: zx, y: zy, r: zr, slow: Utils.rand(10, 30) });
+          ev.data.zones.push(placed[placed.length - 1]);
+        }
         UI.toast(Lang.t('toast_invisible_start'));
       },
       onTick: function (ev, dt, player) {
         ev.data.spawnTimer = (ev.data.spawnTimer || 0) - dt;
         if (ev.data.spawnTimer > 0) return;
         ev.data.spawnTimer = 1.0;
-        // 🆕 «всплеск» — редкие частицы (визуал)
+        // 🆕 частицы (визуал) у каждой зоны
         if (typeof MagicSystem !== 'undefined') {
-          MagicSystem.spawn('aura_damage', {
-            x: ev.data.cx + (Math.random() - 0.5) * ev.data.r * 2,
-            y: ev.data.cy + (Math.random() - 0.5) * ev.data.r * 2,
-            radius: 10, ttl: 0.6, color: 'rgba(160,160,255,0.6)', sourceKey: 'invisible_zone'
-          });
+          for (var zi = 0; zi < ev.data.zones.length; zi++) {
+            var z = ev.data.zones[zi];
+            MagicSystem.spawn('aura_damage', {
+              x: z.x + (Math.random() - 0.5) * z.r * 2,
+              y: z.y + (Math.random() - 0.5) * z.r * 2,
+              radius: 10, ttl: 0.6, color: 'rgba(160,160,255,0.6)', sourceKey: 'invisible_zone'
+            });
+          }
         }
-        // 🆕 урон + замедление — если игрок в зоне
+        // 🆕 урон + замедление — если игрок в любой зоне
         var p = GameLogic.player;
-        if (p && Utils.dist(p.x, p.y, ev.data.cx, ev.data.cy) <= ev.data.r) {
-          var dmg = 5 + p.maxHp * 0.02;   // 5 + 2% maxHp
-          p.hurt(dmg);
-          p.slowFactor = 1 - (ev.data.slow / 100);   // 10–30%
-          p.slowTimer = 1.0;   // обновляем, пока в зоне
+        if (!p) return;
+        for (var zi2 = 0; zi2 < ev.data.zones.length; zi2++) {
+          var z2 = ev.data.zones[zi2];
+          if (Utils.dist(p.x, p.y, z2.x, z2.y) <= z2.r) {
+            var dmg = 5 + p.maxHp * 0.02;
+            p.hurt(dmg);
+            p.slowFactor = 1 - (z2.slow / 100);
+            p.slowTimer = 1.0;
+          }
         }
       },
       onEnd: function (ev, player) { UI.toast(Lang.t('toast_invisible_end')); }

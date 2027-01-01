@@ -34,6 +34,7 @@ var UILevelUp = {
 
     panel.innerHTML = '<h2 style="text-align:center">✨ ' + Lang.t('hud_lvl') + ' ' + XPSystem.level + '</h2>' + schoolHtml + '<div class="choice-grid" id="lu-grid"></div>';
     this.container.appendChild(panel);
+    if (this._makeDraggable) this._makeDraggable(panel, panel);
 
     var grid = panel.querySelector('#lu-grid');
     var choices = XPSystem.rollChoices();
@@ -107,6 +108,7 @@ var UILevelUp = {
     var h = '<h2 style="text-align:center">🎁 ' + Lang.t('artifact_choose') + '</h2><div class="choice-grid" id="art-grid"></div>';
     panel.innerHTML = h;
     this.container.appendChild(panel);
+    if (this._makeDraggable) this._makeDraggable(panel, panel);
 
     var grid = panel.querySelector('#art-grid');
     for (var i = 0; i < choices.length; i++) {

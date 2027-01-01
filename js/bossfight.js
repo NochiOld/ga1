@@ -23,7 +23,7 @@ var BossFight = {
   },
 
   start: function (elapsed, bossIndex) {
-    if (!this.active) return;
+    if (this.active) return;
     this.active = true;
     // 🆕 музыка босса (биом на паузе)
     if (typeof AudioManager !== 'undefined') {

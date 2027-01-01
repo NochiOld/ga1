@@ -116,7 +116,7 @@ var NpcManager = {
     }
     if (!isFinite(minR) || minR <= 0) minR = 14;
 
-    var scaleFactor = smallRadius / minR;
+    var scaleFactor = (smallRadius / minR) / 1.4;
 
     var cache = {
       smallRadius: smallRadius,
@@ -132,8 +132,8 @@ var NpcManager = {
   _mobMul: function (type) {
     var e = CONFIG.enemies[type];
     if (!e) return 1;
-    if (e.boss) return 2.0;
-    if (e.elite) return 1.5;
+    if (e.boss) return 1.5;   // было 2.0
+    if (e.elite) return 1.2;  // было 1.5
     return 1;
   },
 
@@ -354,7 +354,7 @@ var NpcManager = {
   },
 
   _checkPair: function (a, b) {
-    if (!a.isActive || !b.isActive) return;
+    if (!b.isActive) return;
     var dx = b.x - a.x;
     var dy = b.y - a.y;
     var distSq = dx * dx + dy * dy;
@@ -362,12 +362,15 @@ var NpcManager = {
     if (distSq < minDist * minDist && distSq > 0.0001) {
       var dist = Math.sqrt(distSq);
       var overlap = minDist - dist;
-      var pushX = (dx / dist) * overlap * 0.75;
-      var pushY = (dy / dist) * overlap * 0.75;
-      a.x -= pushX;
-      a.y -= pushY;
-      b.x += pushX;
-      b.y += pushY;
+      // 🆕 смягчение: малый коэффициент + порог (не дёргать при касании)
+      var push = overlap * 0.35;   // было 0.75
+      if (push < 0.5) push = 0.5;  // минимальный шаг
+      var pushX = (dx / dist) * push;
+      var pushY = (dy / dist) * push;
+      a.x -= pushX * 0.5;
+      a.y -= pushY * 0.5;
+      b.x += pushX * 0.5;
+      b.y += pushY * 0.5;
     }
   },
 

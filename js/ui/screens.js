@@ -75,7 +75,7 @@ var UIScreens = {
     var topBar = this._buildTopBar({
       back: {
         id: 'run-select-back',
-        label: '← ' + Lang.t('menu'),
+        label: Lang.t('back'),
         onClick: function () { UI.openMainMenu(); }
       },
     });
@@ -92,6 +92,7 @@ var UIScreens = {
     panel.appendChild(body);
 
     this.container.appendChild(panel);
+    if (this._makeDraggable) this._makeDraggable(panel, panel);
 
     var preview = panel.querySelector('#run-preview');
     var prevBtn = panel.querySelector('#run-prev');
@@ -212,7 +213,7 @@ var UIScreens = {
         grid.appendChild(card);
       })(chosen[i]);
     }
-    grid.addEventListener('click', function (e) {
+    grid.addEventListener('pointerup', function (e) {
       if (e.target.classList.contains('info-btn')) {
         e.stopPropagation();
         var info = e.target.dataset.info;

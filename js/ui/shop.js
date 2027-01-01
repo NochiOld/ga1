@@ -80,7 +80,7 @@ var UIShop = {
     var header = this._buildTopBar({
       back: {
         id: 'shop-back',
-        label: '← ' + Lang.t('menu'),
+        label: Lang.t('back'),
         onClick: function () { UI.openMainMenu(); }
       },
       title: '≡ ' + Lang.t('shop_title'),
@@ -135,6 +135,7 @@ var UIShop = {
         card.appendChild(desc);
         var dots = document.createElement('div');
         dots.style.cssText = 'display:flex;gap:6px;justify-content:center;padding:6px 0;cursor:pointer;';
+        dots.className = 'upg-dots';
         for (var d = 0; d < u.max; d++) {
           var dot = document.createElement('div');
           var filled = d < lv;
@@ -199,6 +200,7 @@ var UIShop = {
         } catch (e) { console.error('Boss start failed:', e); }
       };
     }
+    if (UI._makeDraggable) UI._makeDraggable(panel, panel);
   },
 
   _renderRunShop: function (container) {
@@ -255,6 +257,7 @@ var UIShop = {
         card.appendChild(desc);
         var dots = document.createElement('div');
         dots.style.cssText = 'display:flex;gap:6px;justify-content:center;padding:6px 0;cursor:pointer;';
+        dots.className = 'upg-dots';
         for (var d = 0; d < u.max; d++) {
           var dot = document.createElement('div');
           var filled = d < runLv;

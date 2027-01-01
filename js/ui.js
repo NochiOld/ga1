@@ -84,20 +84,18 @@ var UI = {
 		var self = this;
 
 		handle.addEventListener('pointerdown', function (e) {
-			// 🆕 только левая кнопка мыши, не на кнопках/ссылках внутри хэндла
 			if (e.button !== 0) return;
-			if (e.target.closest('button, input, select, textarea, a')) return;
-
+			// 🆕 не перехватывать клики по интерактивным элементам и карточкам
+			if (e.target.closest('button, input, select, textarea, a, .choice-card, .lib-tab, .pause-btn, .ui-btn, .menu-btn, .run-arrow, .info-btn, [data-magic], [data-info], [data-kind], [data-tab], [data-lang], .upg-dots')) return;
 			var rect = panel.getBoundingClientRect();
 			offsetX = e.clientX - rect.left;
 			offsetY = e.clientY - rect.top;
 			panel.style.width = rect.width + 'px';
 			panel.style.height = rect.height + 'px';
-
 			isDragging = true;
 			handle.classList.add('dragging');
-			handle.setPointerCapture(e.pointerId);
-			e.preventDefault();
+			try { handle.setPointerCapture(e.pointerId); } catch (err) { }
+			// 🆕 не preventDefault — иначе клики по карточкам/кнопкам могут не срабатывать
 		});
 
 		handle.addEventListener('pointermove', function (e) {
@@ -176,7 +174,7 @@ var UI = {
 			var back = document.createElement('button');
 			back.className = 'ui-btn';
 			back.id = opts.back.id || 'top-bar-back';
-			back.textContent = opts.back.label || ('← ' + Lang.t('menu'));
+			back.textContent = opts.back.label || (Lang.t('back'));
 			back.onclick = opts.back.onClick;
 			bar.appendChild(back);
 		}
@@ -235,6 +233,8 @@ var UI = {
 	_closePauseScreen: function () { return UIPause._closePauseScreen.apply(this, arguments); },
 
 	_openPauseScreen: function () { return UIPause._openPauseScreen.apply(this, arguments); },
+
+	_confirmExit: function () { return UIPause._confirmExit.apply(this, arguments); },
 
 	_fmtTime: function () { return UIPause._fmtTime.apply(this, arguments); },
 
